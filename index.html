@@ -149,6 +149,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .jr li i{opacity:.55}
 .jr li.got{font-weight:normal}
 /* added 2026-12-15: these apply at every screen size */
+/* while the lamp game is on: nothing gets in the way of the lamps */
+body.lampgame #box{pointer-events:none;opacity:.45}
+body.lampgame #char,body.lampgame #things,body.lampgame #btn,body.lampgame #mailflag,body.lampgame #orb,body.lampgame #toast{pointer-events:none}
+@media(max-width:640px){body.lampgame .stage{height:calc(100vw * .47)} body.lampgame .pan{overflow:hidden} body.lampgame .pan>svg{width:100%} body.lampgame .swipehint{display:none}}
 #soundBtn.muted{opacity:.55}
 .cat.talking{animation:hop .5s ease-out 2;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes hop{40%{transform:translateY(-9px)}100%{transform:none}}
@@ -1488,9 +1492,12 @@ const STORIES = {
 // voice = the pitch of the little blips while a cat's words type out (lower = deeper voice), speed = blip every N letters.
 const SOUND = {
   master: .5,
-  voices: {lamp:{pitch:150, wave:'triangle', speed:3}, keeper:{pitch:540, wave:'square', speed:2}, mail:{pitch:210, wave:'sine', speed:3},
-           old:{pitch:300, wave:'sine', speed:3}, kit:{pitch:720, wave:'square', speed:2}, noon:{pitch:620, wave:'sine', speed:2},
-           nine:{pitch:120, wave:'sine', speed:4}, moon:{pitch:880, wave:'sine', speed:4}},
+  // (phone and laptop speakers can't play much below ~250, so the deep voices stay above that, with a fuller 'triangle' tone)
+  // harm = quieter overtones [times the pitch, loudness] so small speakers can still play the deep voices (they still sound low)
+  voices: {lamp:{pitch:260, wave:'triangle', speed:3, dur:.07, vol:1.4, harm:[[2,1.1],[3,.45]]}, keeper:{pitch:540, wave:'square', speed:2},
+           mail:{pitch:330, wave:'triangle', speed:3, dur:.06, vol:1.3, harm:[[2,.7]]}, old:{pitch:420, wave:'triangle', speed:3, dur:.06, vol:1.5},
+           kit:{pitch:720, wave:'square', speed:2}, noon:{pitch:620, wave:'sine', speed:2},
+           nine:{pitch:250, wave:'triangle', speed:4, dur:.08, vol:1.1, harm:[[2,1],[3,.4]]}, moon:{pitch:880, wave:'sine', speed:4}},
   blipVol: .05, windVol: .035, rainVol: .07, cricketVol: .02
 };
 
@@ -1873,7 +1880,8 @@ function voiceFor(who) {
   if (who === 'the moon cat') return SOUND.voices.moon;
   const c = CHARS.find(x => x.name === who || nameOf(x) === who || x.secretName === who); return c ? SOUND.voices[c.id] : null;
 }
-function blip(v, i) { if (v && i % v.speed === 0) tone(v.pitch * (1 + (Math.random() - .5) * .08), .05, v.wave, SOUND.blipVol); }
+function blip(v, i) { if (!v || i % v.speed) return; const f = v.pitch * (1 + (Math.random() - .5) * .08), du = v.dur || .05;
+  tone(f, du, v.wave, SOUND.blipVol * (v.vol || 1)); (v.harm || []).forEach(([m, g]) => tone(f * m, du, 'sine', SOUND.blipVol * g)); }
 // background: wind by day, crickets at night, rain when it rains
 function ambient(L, wx) {
   const c = ac();
@@ -2203,10 +2211,12 @@ function countdown(n, done) {
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   if (n > 0) game.timers.push(setTimeout(() => countdown(n - 1, done), 750)); else game.timers.push(setTimeout(() => { el.hidden = true; done(); }, 600));
 }
+function setGameMode(on) { document.body.classList.toggle('lampgame', !!on); if (!on && innerWidth <= 640) setTimeout(() => panTo(anchor[0], true), 30); }
 function startLampGame() {
   stopGame();
   const c = byId('lamp'), n = lampPos.length; if (!n) return;
   game = {st: Array(n).fill('on'), mine: 0, total: 0, pos: lampPos.slice(), timers: [], running: false, last: -1, first: mem.lampDay !== dayKey(now())};
+  setGameMode(true); stopScene();
   say(nameOf(c), LAMP_GAME.start, '', c._anchor);
   updateLamps();
   countdown(3, () => { game.running = true; game.end = Date.now() + LAMP_GAME.round * 1000; nextOut(); game.timers.push(setTimeout(endLampGame, LAMP_GAME.round * 1000)); tickTimer(); });
@@ -2234,7 +2244,7 @@ function lightLamp(i) {
 function endLampGame() {
   if (!game) return;
   const c = byId('lamp'), mine = game.mine, total = Math.max(1, game.total), first = game.first;
-  game.timers.forEach(clearTimeout); game = null; $('lgtimer').hidden = true; updateLamps();
+  game.timers.forEach(clearTimeout); game = null; $('lgtimer').hidden = true; updateLamps(); setGameMode(false);
   const r = mine / total, reward = !first ? 0 : r >= .8 ? 5 : r >= .5 ? 3 : mine > 0 ? 1 : 0;
   if (first) { mem.lampDay = dayKey(now()); mem.buttons += reward; mem.friend.lamp = fp(c) + 2; }
   if (r >= .9 && total >= 6) noteJ('lamps_all');
@@ -2253,7 +2263,7 @@ function updateLamps() {
   if (game) document.querySelectorAll('.lit').forEach(r => { if (r.dataset.lamp === undefined) return; const s = game.st[+r.dataset.lamp];
     r.setAttribute('opacity', s === 'dark' ? 0 : .92); r.classList.toggle('flick', s === 'warn'); });
   $('lamphits').innerHTML = game && mem.place === 'street' ? game.pos.map((p, i) => game.st[i] === 'on' ? '' :
-    '<g class="hot lh' + (game.st[i] === 'warn' ? ' warn' : '') + '" data-i="' + i + '"><circle cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="36" fill="transparent"/><circle class="ring" cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="20"/></g>').join('') : '';
+    '<g class="hot lh' + (game.st[i] === 'warn' ? ' warn' : '') + '" data-i="' + i + '"><circle cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="' + (innerWidth <= 640 ? 62 : 36) + '" fill="transparent"/><circle class="ring" cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="20"/></g>').join('') : '';
 }
 
 /* ---------- first visit ---------- */
@@ -2349,7 +2359,7 @@ function render(first, quiet) {
   }
   else say(pn, 'nobody is here right now.', out.length ? '(someone is out somewhere else)' : '(try another time of day)', [500, 300]);
 }
-function stopGame() { if (game) { game.timers.forEach(clearTimeout); game = null; } $('countdown').hidden = true; $('lgtimer').hidden = true; }
+function stopGame() { if (game) { game.timers.forEach(clearTimeout); game = null; } setGameMode(false); $('countdown').hidden = true; $('lgtimer').hidden = true; }
 function goTo(pid) { if (!PLACES[pid] || pid === mem.place) return; stopGame(); mem.place = pid; save(); closePanel(); render(false); panTo(anchor[0], true);
   if (pid === 'street' && mailWaiting().length) setTimeout(() => toast('the mailbox flag is up'), 900); }
 
