@@ -1491,7 +1491,7 @@ const SOUND = {
   voices: {lamp:{pitch:150, wave:'triangle', speed:3}, keeper:{pitch:540, wave:'square', speed:2}, mail:{pitch:210, wave:'sine', speed:3},
            old:{pitch:300, wave:'sine', speed:3}, kit:{pitch:720, wave:'square', speed:2}, noon:{pitch:620, wave:'sine', speed:2},
            nine:{pitch:120, wave:'sine', speed:4}, moon:{pitch:880, wave:'sine', speed:4}},
-  blipVol: .05, tickVol: .018, windVol: .035, rainVol: .07, cricketVol: .02
+  blipVol: .05, windVol: .035, rainVol: .07, cricketVol: .02
 };
 
 // CATS GIVING YOU THINGS. once they like you a bit, a cat might hand you something when you say hi.
@@ -1874,7 +1874,7 @@ function voiceFor(who) {
   const c = CHARS.find(x => x.name === who || nameOf(x) === who || x.secretName === who); return c ? SOUND.voices[c.id] : null;
 }
 function blip(v, i) { if (v && i % v.speed === 0) tone(v.pitch * (1 + (Math.random() - .5) * .08), .05, v.wave, SOUND.blipVol); }
-// background: wind by day, crickets at night, rain when it rains, a soft tick near the tower
+// background: wind by day, crickets at night, rain when it rains
 function ambient(L, wx) {
   const c = ac();
   const want = {wind: c && c.state === 'running' && (L === 'morning' || L === 'afternoon' || L === 'dusk' || wx === 'snow' || wx === 'fog'),
@@ -1889,10 +1889,8 @@ function ambient(L, wx) {
   }
   clearInterval(SFX.crT); SFX.crT = null;
   if (c && (L === 'night') && wx !== 'rain' && wx !== 'snow') SFX.crT = setInterval(() => { if (Math.random() < .5) for (let i = 0; i < 3; i++) tone(4200 + Math.random() * 300, .04, 'sine', SOUND.cricketVol, i * .07); }, 900);
-  clearInterval(SFX.tickT); SFX.tickT = null;
-  if (c && mem.place === 'street') { let n = 0; SFX.tickT = setInterval(() => { if (!document.hidden) tone(n++ % 2 ? 1900 : 1700, .03, 'square', SOUND.tickVol); }, 1000); }
 }
-function stopAllSound() { clearInterval(SFX.crT); clearInterval(SFX.tickT); for (const k in SFX.amb) { try { SFX.amb[k].s.stop(); } catch (e) {} } SFX.amb = {}; }
+function stopAllSound() { clearInterval(SFX.crT); for (const k in SFX.amb) { try { SFX.amb[k].s.stop(); } catch (e) {} } SFX.amb = {}; }
 function renderSoundBtn() { $('soundBtn').textContent = soundOn() ? '♪' : '♪̸'; $('soundBtn').setAttribute('aria-label', soundOn() ? 'sound is on (click to turn off)' : 'sound is off (click to turn on)'); $('soundBtn').classList.toggle('muted', !soundOn()); }
 
 /* ---------- buttons, shop, bag, gifts ---------- */
