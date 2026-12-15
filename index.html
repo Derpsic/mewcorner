@@ -37,7 +37,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 
 <style>
 .stage{position:relative;max-width:1200px;margin:0 auto;aspect-ratio:1000/470;border-bottom:4px solid var(--line)}
-.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pan{position:absolute;inset:0}
+.pan>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.swipehint{display:none}
 .stage svg *{transition:fill 1s,opacity 1s}
 .rain line{stroke:rgba(220,235,255,.55);stroke-width:1.5;animation:fall .7s linear infinite}
 .snow circle{fill:#fff;opacity:.85;animation:drift 6s linear infinite}
@@ -46,7 +48,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .flick{animation:flick 3.2s steps(1) infinite}
 @keyframes flick{0%,70%,74%,100%{opacity:1}72%{opacity:.15}}
 .hot{cursor:pointer;outline:none}
-#wx,#lights,#clock{pointer-events:none}
+#wx,#lights,#clock,#clouds,#stars{pointer-events:none}
 .shoplink,.gamelink{cursor:pointer;text-decoration:underline wavy #d6355e;opacity:1!important}
 
 .chatbar{max-width:1200px;margin:0 auto;padding:16px 16px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center}
@@ -90,7 +92,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .bubble small{display:block;opacity:.65;font-size:.8em;margin-top:2px}
 
 .tags a.here{text-decoration:underline wavy #d6355e}
-.purse{position:absolute;left:3%;top:24%;z-index:2;display:flex;gap:6px;align-items:center;font-family:Gaegu,cursive;font-weight:700;font-size:clamp(16px,2vw,22px);background:none;border:0;padding:12px 18px 9px;transform:rotate(2deg);cursor:pointer}
+.hud{position:absolute;left:3%;top:22%;z-index:2;display:flex;gap:8px;align-items:center}
+.purse{position:relative;display:flex;gap:6px;align-items:center;font-family:Gaegu,cursive;font-weight:700;font-size:clamp(16px,2vw,22px);background:none;border:0;padding:12px 18px 9px;transform:rotate(2deg);cursor:pointer}
 #exits .exit{position:absolute;bottom:1%;z-index:2;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;width:clamp(70px,10%,120px)}
 #exits .exit img{width:55%}
 #exits .exit.left img{transform:scaleX(-1)}
@@ -99,7 +102,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 #exits .exit:hover span{text-decoration:underline wavy #d6355e}
 .panel{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1deg);width:min(560px,92%);max-height:92%;overflow:hidden;padding:26px 30px;flex-direction:column}
 .panel:not([hidden]){display:flex}
-.panel[hidden],.toast[hidden]{display:none!important}
+.panel[hidden],.toast[hidden],.logo small[hidden]{display:none!important}
 .panel #pgrid{overflow:auto;min-height:0;flex:1 1 auto;padding:2px 6px 2px 0}
 .panel h2,.panel #psub,.panel #pmsg{flex:none}
 .panel h2{font-family:Gaegu,cursive;font-weight:700;font-size:34px;margin:0 0 2px}
@@ -114,8 +117,21 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .detail{grid-column:1/-1;display:flex;gap:16px;align-items:flex-start}
 .detail>img{width:90px;flex:none}
 .detail p{margin:6px 0}
-@media(max-width:640px){.purse{top:auto;bottom:3%;left:auto;right:3%}#exits .exit span{display:none}}
 
+
+
+.countdown{position:absolute;z-index:4;left:50%;top:38%;transform:translate(-50%,-50%);font-family:Gaegu,cursive;font-weight:700;font-size:max(40px,9cqw);color:#fffaf0;text-shadow:3px 3px 0 #2a2118,-2px -2px 0 #2a2118,2px -2px 0 #2a2118,-2px 2px 0 #2a2118;pointer-events:none}
+.countdown[hidden],.lgtimer[hidden]{display:none}
+.countdown.pop{animation:pop .5s ease-out}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(1.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.lgtimer{position:absolute;z-index:4;right:2%;top:24%;font-family:Gaegu,cursive;font-weight:700;font-size:max(13px,1.9cqw);padding:1cqw 1.8cqw .8cqw}
+.lh{cursor:pointer}
+.lh .ring{fill:rgba(255,236,170,.25);stroke:#fffaf0;stroke-width:3;animation:ringp 1s ease-in-out infinite}
+.lh.warn .ring{stroke:#ffd25a;fill:rgba(255,210,90,.45);animation-duration:.35s}
+@keyframes ringp{50%{opacity:.4}}
+.spark{fill:none;stroke:#fff3b0;stroke-width:4;animation:spark .55s ease-out forwards}
+@keyframes spark{to{r:44;opacity:0;stroke-width:1}}
+.qb{animation:bob 1.4s ease-in-out infinite}
 .bob{animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .toast{position:absolute;z-index:4;left:50%;bottom:5%;transform:translateX(-50%) rotate(-1deg);font-family:Gaegu,cursive;font-weight:700;font-size:clamp(15px,1.8vw,20px);padding:12px 20px 9px;white-space:nowrap}
@@ -132,9 +148,60 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .jr li{padding:3px 0;font-size:16px}
 .jr li i{opacity:.55}
 .jr li.got{font-weight:normal}
-@media(max-width:640px){.tags{display:none}.bubble{position:static;width:auto;margin:10px;transform:none!important}</style>
+/* added 2026-12-15: these apply at every screen size */
+#soundBtn.muted{opacity:.55}
+.cat.talking{animation:hop .5s ease-out 2;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes hop{40%{transform:translateY(-9px)}100%{transform:none}}
+.wpick{border-bottom:1.5px dashed #b9a98f !important;text-align:left;padding:4px 6px !important}
+.wpick:hover,.wpick:focus{background:#f3ead8}
+.catpage{display:flex;gap:14px;align-items:flex-start;grid-column:1/-1;width:100%}
+.catpage>div{flex:1;min-width:0}
+.cp-img{height:90px;width:auto;flex:none}
+.cp-list{margin:0 0 10px;padding-left:18px}
+.cp-list li{margin:3px 0}
+@media(max-width:640px){.catpage{flex-direction:column}.cp-img{height:70px}}
+@media(max-width:640px){.tags{display:none}.bubble{position:static;width:auto;margin:10px;transform:none!important}
+/* ---- scale the in-game overlays with the game window ---- */
+.stage{container-type:inline-size}
+.stage .paper::before{border-width:max(8px,1.7cqw)}
+.stage .paper.wide::before{border-width:max(7px,1.4cqw)}
+.stage .logo{padding:1.3cqw 2.8cqw 1.2cqw;top:2.5%}
+.stage .logo h1{font-size:max(15px,4.2cqw)}
+.stage .logo small{font-size:max(9px,1.35cqw)}
+.stage .tags a{font-size:max(11px,1.9cqw);padding:1.5cqw 1.5cqw 1cqw}
+.stage .purse{font-size:max(12px,2cqw);padding:1.1cqw 1.7cqw .8cqw;gap:.6cqw}
+.stage .purse img{height:max(14px,2.3cqw)!important}
+#exits .exit{width:auto}
+#exits .exit img{width:max(26px,5cqw)}
+#exits .exit span{font-size:max(10px,1.55cqw);padding:.8cqw 1.2cqw .6cqw}
+.stage .bubble{width:max(200px,33cqw);font-size:max(13px,1.65cqw);border-width:2.3cqw 2.3cqw 3.8cqw 4.2cqw}
+.stage .toast{font-size:max(11px,1.75cqw);padding:1.1cqw 1.8cqw .8cqw}
+#mobileSay{display:none}
+@media(max-width:640px){
+  .stage{aspect-ratio:auto;height:calc(190vw * .47)}
+  .pan{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .pan::-webkit-scrollbar{display:none}
+  .pan>svg{position:relative;inset:auto;width:190vw;height:100%}
+  .swipehint{display:block;position:absolute;z-index:3;left:50%;bottom:16%;transform:translateX(-50%);font-family:Gaegu,cursive;font-weight:700;font-size:22px;color:#fffaf0;text-shadow:1px 1px 0 #2a2118,-1px -1px 0 #2a2118;pointer-events:none;animation:hintfade 4s ease-in forwards}
+  @keyframes hintfade{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
+}
+
+@media(max-width:640px){
+  .stage .logo small{display:none}
+  .stage .logo{padding:6px 12px 5px}
+  #mobileSay{display:block;max-width:1200px;margin:10px auto 0;padding:0 10px}
+  #mobileSay .bubble{position:relative;left:auto!important;top:auto!important;transform:none!important;width:auto;font-size:16px;border-width:20px 20px 32px 36px}
+  #mobileSay .bubble b,#mobileSay .bubble span,#mobileSay .bubble small{transform:none!important}
+  .panel{position:fixed;width:94vw;max-height:82vh;top:50%;left:50%}
+  .stage .toast{position:fixed;bottom:16px;font-size:15px;padding:10px 16px 8px}
+  .stage .toast.paper::before{border-width:12px}
+  .stage .panel.paper::before{border-width:20px}
+  .panel{box-shadow:0 0 0 100vmax rgba(20,15,10,.45)}
+  .chatbar .lbl{width:100%;text-align:center}
+}
+</style>
 <div class="stage" id="stage">
-<svg id="svg" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The street, drawn for the current time of day">
+<div class="pan" id="pan"><svg id="svg" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The street, drawn for the current time of day">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
     <radialGradient id="glow"><stop offset="0" style="stop-color:var(--glow);stop-opacity:.75"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient>
@@ -162,15 +229,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
     <g id="mailflag"></g>
   </g>
   <g id="clock"></g>
+  <g id="lampfx"></g>
   <g id="lamphits"></g>
   <g id="wx"></g>
-</svg>
-<div class="paper wide logo"><h1>MewCorner</h1><small><span id="placeName">the street</span> · a place that changes when you're not looking</small></div>
-<button class="paper wide purse" id="purse" aria-label="your buttons and stuff"><img src="art/button.png" alt="" style="height:24px"> <span id="purseN">0</span></button>
+</svg></div>
+<div class="swipehint" id="swipehint" aria-hidden="true">‹ swipe ›</div>
+<div class="paper wide logo"><h1>MewCorner</h1><small hidden><span id="placeName">the street</span></small></div>
+<div class="hud"><button class="paper wide purse" id="purse" aria-label="your buttons and stuff"><img src="art/button.png" alt="" style="height:24px"> <span id="purseN">0</span></button><button class="paper wide purse" id="soundBtn" aria-label="sound" style="font-size:20px;min-width:44px;justify-content:center">♪</button><button class="paper wide purse" id="bagBtn" aria-label="my stuff"><img src="art/bag.png" alt="" style="height:24px"></button></div>
 <div id="exits"></div>
 <nav class="tags"><a class="paper wide" href="#" data-place="square">the square</a><a class="paper wide" href="#" data-place="street">the street</a><a class="paper wide" href="#" data-place="far">the far end</a><a class="paper wide" href="#" id="bagTag"><img src="art/bag.png" alt="" style="height:22px;vertical-align:-4px"> my stuff</a></nav>
 <div class="paper panel" id="panel" hidden role="dialog" aria-label="panel"><button class="btn x" id="pclose">close</button><h2 id="ptitle"></h2><p id="psub"></p><div class="pgrid" id="pgrid"></div><p id="pmsg"></p></div>
 <div class="paper wide toast" id="toast" hidden role="status"></div>
+<div class="countdown" id="countdown" hidden aria-live="assertive"></div>
+<div class="paper wide lgtimer" id="lgtimer" hidden aria-live="polite"></div>
 <div class="paper bubble" id="box" role="button" tabindex="0" aria-live="polite"><b id="who"></b><span id="line"></span><small id="hint"></small></div>
 </div>
 
@@ -183,6 +254,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .tb:hover{opacity:1}
 .tb:nth-child(odd){--r:-2deg}.tb:nth-child(even){--r:2deg}
 </style>
+<div id="mobileSay"></div>
 <div class="chatbar" id="chatbar" hidden>
   <span class="lbl" id="chatWho"></span>
   <div class="grp" id="choices"></div>
@@ -201,7 +273,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
     <button class="paper wide tb on" data-s="real">real calendar</button><button class="paper wide tb" data-s="">normal day</button><button class="paper wide tb" data-s="snow">first snow</button><button class="paper wide tb" data-s="fullmoon">full moon</button><button class="paper wide tb" data-s="longnight">longest night</button><button class="paper wide tb" data-s="halloween">halloween</button>
   </div>
   <div class="grp">
-    <button class="paper wide tb" id="week">pretend i was gone a week</button><button class="paper wide tb" id="nextVisit">pretend i came back later</button><button class="paper wide tb" id="giveBtn">+10 buttons</button><button class="paper wide tb" id="reset">forget me</button>
+    <button class="paper wide tb" id="week">pretend i was gone a week</button><button class="paper wide tb" id="nextVisit">pretend i came back later</button><button class="paper wide tb" id="giveBtn">+10 buttons</button><button class="paper wide tb" id="rollBtn">roll a new random day</button><button class="paper wide tb" id="pairUp">bram &amp; pim: closer</button><button class="paper wide tb" id="pairDown">bram &amp; pim: worse</button><button class="paper wide tb" id="sceneBtn">two cats talk (here)</button><button class="paper wide tb" id="nhBtn">start noon &amp; hollis story</button><button class="paper wide tb" id="storyBtn">stories: no waiting</button><button class="paper wide tb" id="giftBtn">next cat gives me something</button><button class="paper wide tb" id="introBtn">show intro</button><button class="paper wide tb" id="reset">forget me</button>
   </div>
 </div>
 </details>
@@ -533,7 +605,7 @@ const CHARS = [
 ];
 const PIECES = {
   thing:['the pink house','the cat house','the tower','"the occupant"','nobody in particular'],
-  item:['a rock','one boot','a jar of fog (empty)','envelopes','a leaf','a slightly used button']
+  item:['a rock','one boot','a bucket of fog (empty)','envelopes','a leaf','a slightly used button']
 };
 
 // LETTERS. They arrive in the mailbox on the street (the flag goes up).
@@ -558,11 +630,14 @@ const LETTERS = {
   kit_thanks: {from:'Bean', text:'the rock is NOT for sale. it\'s mine. thank you.\n— bean'},
   nine_f1:    {from:'h.', text:'you can see me. i don\'t know why. i\'m glad, i think.\n\nthe light will be on.\n— h.'},
   nine_f2:    {from:'Hollis', text:'my real name is the sound the far end makes at three in the morning. you\'ve heard it.\n— hollis'},
-  nine_thanks:{from:'h.', text:'i opened the jar at three in the morning. the far end got a little foggier. it was nice.\n— h.'},
+  nine_thanks:{from:'h.', text:'i tipped the bucket over at three in the morning. the far end got a little foggier. it was nice.\n— h.'},
   noon_f1:    {from:'Noon', text:'hi!!\n\ni wanted to write you a letter because you always come back. i like things that come back. like the sun. and you.\n\n— noon'},
   noon_f2:    {from:'Noon', text:'i stayed up past the lamps last night. i made it to 8:01. then i fell asleep on the step. it was warm.\n— noon'},
   noon_thanks:{from:'Noon', text:'the soda is still fizzing. it\'s been three days. i think it likes me.\n— noon'},
   both:       {from:'Noon & h.', text:'we still haven\'t met. we probably never will. that\'s alright.\n\nthe step is warm at dusk and the light is on at night, and now we both know why.\n\nthank you for carrying the notes.\n— noon\n— h.'},
+  met:        {from:'Noon & Hollis', text:'we met. you were there, so you already know.\n\nthank you for the notes. and for asking bram. and for not saying anything during the quiet part.\n— noon\n— hollis'},
+  clock_end:  {from:'Pim', text:'i left a note on the tower door. it said THANK YOU FOR WINDING THE CLOCK.\n\nthis morning there was a new note. it said YOU\'RE WELCOME. ALSO YOU\'RE LATE.\n\ni\'m not scared. i\'m a little scared.\n— pim'},
+  ten_end:    {from:'Nan Ottie', text:'so you found the blue. good.\n\nthe house always did like being noticed. it moved because nobody looked at it anymore. it seems happier now.\n\ncome by the step sometime. i\'ll tell you about the other houses. there were more than ten.\n— nan ottie'},
   nine1:      {from:'(no return address)', text:'to whoever is reading this:\n\nthe street is longer than it looks. count the lamps.'},
   nine2:      {from:'(no return address)', text:'you were at the fountain. the bird saw you. it doesn\'t mind.'},
   nine3:      {from:'(no return address)', text:'number nine is not a house. it\'s a waiting room.'},
@@ -572,6 +647,33 @@ const LETTERS = {
 
 // JOURNAL: things you can notice. hint = what shows before you've found it.
 const JOURNAL = [
+  {id:'news',        text:'Heard about something odd that happened on the street today.', hint:'talk to the cats. something\'s always going on'},
+  {id:'lost_back',   text:'Found something someone lost, and gave it back.', hint:'keep an eye on the ground'},
+  {id:'fell_out',    text:'Bram and Pim aren\'t speaking.', hint:'words travel fast on this street'},
+  {id:'made_up',     text:'Helped Bram and Pim make up.', hint:'some things can be fixed'},
+  {id:'best_friends',text:'Bram said it. Pim is his best friend.', hint:'two friends, one of them won\'t admit it'},
+  {id:'overheard',   text:'Overheard two of the cats talking to each other.', hint:'sometimes it\'s better to just listen'},
+  {id:'nh_want',     text:'Noon wants to meet Hollis. Noon just needs to stay awake.', hint:'someone has always wanted to meet someone'},
+  {id:'nh_slow',     text:'Asked Bram to light the lamps slower. He said yes. Sort of.', hint:'the lamps might go slower if someone asked'},
+  {id:'they_met',    text:'Noon and Hollis met, under the lit window.', hint:'two cats who have never been awake at the same time'},
+  {id:'fell_out_bb',  text:'Bean and Bram aren\'t speaking. It was about the buttons. It\'s always about the buttons.', hint:'two cats, two buttons'},
+  {id:'made_up_bb',   text:'Helped Bean and Bram make up. Two buttons changed paws.', hint:'debts can be settled'},
+  {id:'best_bb',      text:'Bean and Bram are friends now. Bean calls it a "partnership."', hint:'a shopkeeper and her least favorite customer'},
+  {id:'fell_out_nb',  text:'Nan Ottie and Bean had a falling-out.', hint:'a crate was a gift once'},
+  {id:'made_up_nb',   text:'Helped Nan Ottie and Bean make up. The step is open again.', hint:'some gifts are worth keeping'},
+  {id:'best_nb',      text:'Nan Ottie promised Bean her hat. Someday. Not Thursday.', hint:'an old cat, a hat, and a very patient kitten'},
+  {id:'wrote_letter', text:'Wrote a letter. Marlow carried it.', hint:'the mail goes both ways'},
+  {id:'clk1', story:'clock', ch:0, text:'Pim doesn\'t know who winds the clock at night. Someone does.', hint:'ask the clock-keeper about the night'},
+  {id:'clk2', story:'clock', ch:1, text:'Bram hears the clock every night at 3:04, right when lamp three goes out.', hint:'someone else is up at 3am with the lamps'},
+  {id:'clk3', story:'clock', ch:2, text:'At 3:04 a key turned in the tower. Nobody was at the door.', hint:'something on the street leans toward the tower. look at it at 3am'},
+  {id:'clk4', story:'clock', ch:3, text:'Pim\'s key opens the clock, and one door he\'s never found.', hint:'tell the clock-keeper what you heard'},
+  {id:'clk5', story:'clock', ch:4, text:'Nan Ottie says the key fit the door of the tenth house.', hint:'the oldest cat might know that key'},
+  {id:'clk6', story:'clock', ch:5, text:'Whoever winds the clock comes from number nine. The door opens at 3:03 and shuts at 3:05.', hint:'ask at number nine, at 3am'},
+  {id:'ten1', story:'ten', ch:0, text:'There used to be a tenth house, where Bean\'s crate is now. It had a blue door.', hint:'ask the oldest cat about the houses (once she knows you well)'},
+  {id:'ten2', story:'ten', ch:1, text:'Under Bean\'s crate: a square pressed into the ground, and a chip of blue paint.', hint:'look closely where the tenth house stood (when the shop isn\'t open)'},
+  {id:'ten3', story:'ten', ch:2, text:'The door at number nine is the same blue.', hint:'look for that blue somewhere else'},
+  {id:'ten4', story:'ten', ch:3, text:'Number nine is the tenth house. It moved. It remembers.', hint:'tell the one who carries the letters'},
+  {id:'gift_back',   text:'One of the cats gave you something. Just because.', hint:'be a good friend for a while'},
   {id:'meet_lamp',   text:'Met Bram, asleep on the bench.',              hint:'someone naps on the street in the afternoon'},
   {id:'meet_keeper', text:'Met Pim at the tower. He was late.',          hint:'someone is always late in the morning'},
   {id:'meet_mail',   text:'Met Marlow on his route.',                    hint:'someone carries the letters'},
@@ -589,6 +691,7 @@ const JOURNAL = [
   {id:'full_moon',   text:'Was out under a full moon.',                hint:'look up on the right night'},
   {id:'longest_night', text:'On the longest night, Noon fell asleep right next to Hollis.', hint:'the longest night of the year'},
   {id:'halloween',   text:'Was out on halloween night.',               hint:'a spooky night'},
+  {id:'moon_cat',    text:'The moon cat looked down and talked to you.', hint:'look up at the small hours'},
   {id:'meet_nine',   text:'Met someone under the lit window.',           hint:'someone stands under the one lit window'},
   {id:'name_nine',   text:'Learned they go by Hollis. (It isn\'t their real name.)', hint:'the one under the window has a name'},
   {id:'rare_lamp',   text:'Saw a lamp light itself before Bram got to it.', hint:'watch Bram at dusk'},
@@ -625,8 +728,9 @@ const THINGS = [
    any:['The flag is up. There\'s nothing inside.','Someone scratched "please" into the lid.'],
    late:['The flag is down. It goes back up when you look away.']},
   {id:'b', place:'street', name:'Bench',   sprite:'bench',        x:130, size:.5,
-   any:['A bench with a dent exactly the shape of Bram.'], dusk:['Still warm.'], late:['Cold. The dent is still there.']},
+   any:['A bench with a dent exactly the shape of Bram.','A wooden bench. One end is warmer than the other.'], dusk:['Still warm.'], late:['Cold. The dent is still there.']},
   {id:'c', place:'street', name:'Crate',   sprite:'crate',        x:400, size:.45, shop:true,
+   any:['A wooden crate with a hand-painted sign on it. You can\'t make out the sign.'],
    morning:['Bean\'s crate. A sign says CLOSED (SORRY). The sorry is underlined twice.'],
    afternoon:['Today\'s stock is listed on a sign. The sign is a drawing of a rock.'],
    dusk:['Half packed. There\'s a button stuck between the boards.'],
@@ -658,6 +762,7 @@ const THINGS = [
 //   opinions: what they think of each neighbor (shown as "what do you think of ___?")
 const CHAT = {
   lamp: {
+    prompt:'mm?', idle:['...still here?','i\'m working. sort of.','we talked. it was fine. go look at something.'],
     bye:'mm.', opinionDefault:'don\'t know them. don\'t need to.',
     topics:[
       {id:'why',  ask:'why do you light the lamps?', answer:'somebody has to. ...fine. nobody has to. i like it. don\'t make it weird.'},
@@ -670,6 +775,7 @@ const CHAT = {
       noon:'noon falls asleep the second i light the first lamp. every time. it\'s a lot of pressure.', nine:'...the one under the window. they nod at me. i nod back. that\'s a whole friendship.'}
   },
   keeper: {
+    prompt:'yes? yes! what?', idle:['can\'t talk! late! we\'ll talk later!','still here? me too! sort of!','tick. tock. i\'m busy. hi though!'],
     bye:'bye! i\'m late! for something! i\'ll find out what!', opinionDefault:'ha! never met them! is that bad? that\'s bad.',
     topics:[
       {id:'late', ask:'why are you always late?', answer:'the clock is always right, and there\'s only one of it. so someone has to be wrong. i volunteered!'},
@@ -682,6 +788,7 @@ const CHAT = {
       noon:'noon waves at the clock every morning. the clock can\'t wave back, so i do!', nine:'who? ...oh, the night one. i\'m never up that late. i\'m barely up this early.'}
   },
   mail: {
+    prompt:'hm?', idle:['still here? that\'s nice.','i should get back to the route.','we\'ll talk again. i\'m not going anywhere. well. i am. on the route.'],
     bye:'take care.', opinionDefault:'they\'re not on my route. i don\'t know them well.',
     topics:[
       {id:'mail', ask:'any mail for me?', special:'mail'},
@@ -694,6 +801,7 @@ const CHAT = {
       noon:'noon asks me every morning if there\'s mail for the window. there never is.', nine:'i see them at number nine. they always take the letters. they never open them in front of me.'}
   },
   old: {
+    prompt:'yes, dear?', idle:['you\'re still here. good. sit a while. we don\'t have to talk.','i\'m resting my eyes, dear. they\'re open.','come back later. i\'ll have thought of something.'],
     bye:'mind the step, dear.', opinionDefault:'i haven\'t had the pleasure. give it time. i have plenty.',
     topics:[
       {id:'age',  ask:'how old is the house?', answer:'older than me. younger than the street thinks.'},
@@ -707,6 +815,7 @@ const CHAT = {
       noon:'noon reminds me of someone. i\'ll remember who. give me a hundred years.', nine:'the night one sits where noon sits. they\'ve never met. it\'s the saddest, sweetest thing on the street.'}
   },
   kit: {
+    prompt:'YES? customer?', idle:['you again!! buy something or let me work!!','i\'m counting buttons. shh.','come back later, i\'ll have NEW stock. probably.'],
     bye:'COME BACK SOON. bring buttons.', opinionDefault:'never met them. do they have buttons?',
     topics:[
       {id:'sale', ask:'what\'s for sale?', special:'shop'},
@@ -719,6 +828,7 @@ const CHAT = {
       noon:'noon bought their own shadow from me. it was a good deal. for me.', nine:'i saw someone at the far end once and said "want a rock?" and they said "maybe later." NOBODY says maybe later to a rock.'}
   },
   noon: {
+    prompt:'hm? yes?', idle:['hi again! still here? me too!','i\'m just warming my paws. you can stay.','let\'s talk later! i\'ll save up things to say!'],
     bye:'bye! see you tomorrow! the sun will be there too!', opinionDefault:'i haven\'t met them! i bet they\'re nice!',
     topics:[
       {id:'name', ask:'why are you called noon?', answer:'it\'s when i\'m the most awake! also the sun told me. not out loud.'},
@@ -731,6 +841,7 @@ const CHAT = {
       kit:'bean is my favorite shopkeeper. she\'s the only shopkeeper. still counts.', nine:'i don\'t know them. ...but i think about them a lot. is that weird?'}
   },
   nine: {
+    prompt:'...?', idle:['...','still here. so am i.','we can just stand here. it\'s alright.'],
     bye:'...', opinionDefault:'i don\'t know that one. i know their footsteps, maybe.',
     topics:[
       {id:'who',  ask:'who are you?', special:'name'},
@@ -742,6 +853,32 @@ const CHAT = {
       mail:'the mail one brings letters to number nine. i keep them safe.', old:'the old one knows. she\'s always known. she doesn\'t say.',
       kit:'the small one offered me a rock once. i should have said yes.', noon:'...the warm step. i\'ve never seen them. i know them anyway.'}
   }
+};
+
+// FIRST VISIT. Shown once, page by page.
+const INTRO = [
+  'welcome to mewcorner, dear. it\'s a small street, and it changes when you\'re not looking. it follows your real clock, so morning here is morning where you are.',
+  'click the cats to talk to them, and click things in the street to look at them. some things only happen at certain hours. a few only happen at 3am.',
+  'lost buttons turn up all over town. bean will sell you odd things for them. and when the mailbox has an envelope over it, you\'ve got mail.',
+  'everything you buy, find and notice goes in "my stuff". that\'s all you need. go on and say hello to someone.\n\n— nan ottie'
+];
+
+// THE MOON CAT. Only in the sky at the small hours (2-5am). Click the moon.
+// Usually he ignores you. Sometimes he talks: one line each time, in order, like a slow story.
+const MOON = {
+  chance: .1, fullMoonChance: .35, pity: 8,   // pity: after this many tries he always answers
+  ignore: ['(the moon cat doesn\'t look down.)', '(the moon cat is busy looking at something very far away.)',
+           '(you wave. his tail twitches. that might count.)', '(he yawns. it takes a long time.)'],
+  lines: [
+    'oh. someone\'s looking up. nobody looks up.',
+    'from up here the street looks like a sentence. the lamps are the commas.',
+    'the one under the window and the white one. i can see them both from here. they\'ve never once been awake at the same time. i check every night.',
+    'number nine? i watched it arrive. it came in with the fog, very politely, and asked if it could stay.',
+    'the old one used to look up too, a long time ago. tell nan ottie the moon says hello. she\'ll know which one.',
+    'i\'m not really a cat. i\'m not really a moon, either. i\'m the part in between. don\'t think about it too hard.',
+    'go to sleep. or don\'t. i\'ll be here either way. that\'s the whole job.'
+  ],
+  after: ['(the moon cat nods at you, very slightly.)', 'still up? me too. always.', 'the street is quiet tonight. good.']
 };
 
 // THE NOTES BETWEEN NOON AND HOLLIS
@@ -782,13 +919,33 @@ const FAVORS = [
   {id:'h_noon',   from:'nine',   type:'talk', to:'noon', reward:3,
    ask:'the one who sits on my step at dusk. go say hello. tell them the step will be warm.', done:'...thank you. it will be.'},
   {id:'m_stump',  from:'mail',   type:'look', thing:'s', when:'any', reward:2,
-   ask:'i left my pencil on the stump at the far end. could you see if it\'s still there? ...it isn\'t, is it.', done:'gone. it\'s always gone. things go missing out there.'}
+   ask:'i left my pencil on the stump at the far end. could you see if it\'s still there? ...it isn\'t, is it.', done:'gone. it\'s always gone. things go missing out there.'},
+  {id:'n_apple',  from:'noon',   type:'look', thing:'h', when:'any', reward:2,
+   ask:'can you check the apple tree? i want to know if the apple is still there. it\'s my favorite apple. i\'ve never eaten it.', done:'still there! good. i\'ll never eat it. that\'s how you keep a favorite.'},
+  {id:'l_mouse',  from:'lamp',   type:'bring', item:'mouse', reward:3,
+   ask:'...lamp three gets lonely. don\'t laugh. bring me something small it can look at.', done:'...a toy mouse. it squeaked. lamp three flickered. that\'s a yes.'},
+  {id:'o_card',   from:'old',    type:'bring', item:'postcard', reward:3,
+   ask:'i\'d like to send a postcard to an old friend, dear. bean usually has one. would you fetch me one?', done:'a beach. she\'d have liked a beach. thank you, dear.'},
+  {id:'b_tell',   from:'kit',    type:'talk', to:'keeper', reward:2,
+   ask:'tell pim the shop has CLOCK-RELATED items today. it doesn\'t. but tell him.', done:'he\'s COMING? oh no. quick, find me something round.'},
+  {id:'p_bench',  from:'keeper', type:'look', thing:'b', when:'late', reward:3,
+   ask:'is bram really on the bench at 3am or does he just say that? go look for me! i can\'t, i\'m asleep then! very asleep!', done:'he WASN\'T? he was under a lamp? ...he\'s been lying about the bench for YEARS.'},
+  {id:'h_thanks', from:'nine',   type:'talk', to:'mail', reward:3,
+   ask:'tell the mail one... thank you. for always coming to number nine. even though it isn\'t on his route.', done:'...he said you\'re welcome? like that? ...good.'}
 ];
 
 // LIGHTING THE LAMPS WITH BRAM (street, at dusk, once a day)
+// what each cat says when you say yes or no to a favor
+const FAVOR_YES = {mail:'thank you. really.', keeper:'you\'re the best! the BEST!', kit:'DEAL. no takebacks.', old:'you\'re a dear.',
+                   lamp:'...good.', noon:'yay! thank you!', nine:'...thank you.'};
+const FAVOR_NO  = {mail:'that\'s alright. it\'ll keep.', keeper:'okay! no problem! i\'ll panic about it myself!', kit:'fine. i\'ll find someone with more BUSINESS SENSE.',
+                   old:'another time, dear.', lamp:'didn\'t ask.', noon:'okay! maybe tomorrow!', nine:'...alright.'};
 const LAMP_GAME = {
   offer:  '→ help light the lamps',
-  start:  'fine. you get the ones i can\'t reach. go.',
+  explain:'the lamps go out on their own at dusk. then they light themselves back up. i like to get there first. when one goes dark, click it before it does. ready?',
+  start:  'fine. here they go.',
+  again:  'again?',
+  round:  25,
   all:    '...all four. before they got there. huh. ...come back tomorrow.',
   some:   'not bad. they still beat you to a couple. they\'re fast. it\'s fine.',
   none:   'see? they don\'t need anybody. ...don\'t tell anyone i said that.',
@@ -836,12 +993,532 @@ const ITEMS = {
   parcel_bram:{name:'a parcel for Bram',      sprite:'envelope', price:0, special:true, to:'lamp', desc:'From Marlow. It\'s light. Something inside clinks like glass.'},
   noon_note:  {name:'a note from Noon',   sprite:'letter', price:0, special:true, to:'nine', desc:'Folded twice. On the outside it says "for whoever leaves the light on."'},
   hollis_note:{name:'a note from Hollis', sprite:'letter', price:0, special:true, to:'noon', desc:'Folded once. On the outside: "for whoever keeps the step warm."'},
-  jar:     {name:'a jar of fog',   sprite:'jar',      price:5, desc:'Bean swears there\'s fog in it. It looks empty. It\'s a little cold, though.'}
+  jar:     {name:'a bucket of fog', sprite:'jar',     price:5, desc:'Bean swears there\'s fog in it. It looks empty. It\'s a little cold, though.'},
+  // lost things (see LOST). lost:true means only its owner takes it back.
+  lost_gear:   {name:'a ticking gear',        sprite:'gear',     price:0, lost:true, to:'keeper', desc:'Found in the road. Still ticking. It sounds like it\'s trying to get back to something.'},
+  lost_letter: {name:'a letter that blew away', sprite:'letter', price:0, lost:true, to:'mail',   desc:'Addressed to "the house with the hat." It\'s a bit damp.'},
+  lost_cup:    {name:'a teacup from the fountain', sprite:'yarn', price:0, lost:true, to:'old',   desc:'Still warm. There\'s a little tea left. There\'s always a little tea left.'},
+  lost_bulb:   {name:'a spare bulb',          sprite:'bulb',     price:0, lost:true, to:'lamp',   desc:'It was in the gutter by lamp three. It flickers when you shake it.'},
+  lost_rock:   {name:'a rock with a price tag', sprite:'rock',   price:0, lost:true, to:'kit',    desc:'The tag says "3 buttons (firm)."'},
+  lost_drawing:{name:'a drawing of the sun',  sprite:'postcard', price:0, lost:true, to:'noon',   desc:'On the back of a postcard. Signed with a paw. It was found near number nine.'},
+  lost_pencil: {name:'a chewed pencil', sprite:'pencil', price:0, lost:true, to:'mail', desc:'Found by the stump at the far end. There are tooth marks on it. Small, polite ones.'},
+  lost_book:   {name:'a small worn book',      sprite:'book1',    price:0, lost:true, to:'old',    desc:'"MINE — N.O." The last page is the most worn.'},
+  lost_mouse:  {name:'a toy mouse (display model)', sprite:'mouse', price:0, lost:true, to:'kit',  desc:'It squeaked once. It won\'t squeak again for you. It knows you\'re not Bean.'},
+  lost_notebook:{name:'a notebook with a ribbon', sprite:'notebook', price:0, lost:true, to:'nine', desc:'"things i saw today." You haven\'t read past the first page. It doesn\'t feel like yours to read.'},
+  // KEEPSAKES: things the cats give YOU. never sold. (keep:true, from: who gave it)
+  bram_bulb:  {name:'a burnt-out bulb',          sprite:'bulb',     price:0, keep:true, from:'lamp',   desc:'From lamp three. Bram says it\'s "retired." It\'s still a little warm.'},
+  bram_leaf:  {name:'the leaf from Bram\'s head', sprite:'leaf',     price:0, keep:true, from:'lamp',   desc:'It was on his head all afternoon. He never noticed. Now it\'s yours.'},
+  pim_gear:   {name:'a leftover gear',           sprite:'gear',     price:0, keep:true, from:'keeper', desc:'Left over after Pim fixed the clock. The clock works fine without it. Pim is "almost sure."'},
+  pim_count:  {name:'a stair count',             sprite:'letter',   price:0, keep:true, from:'keeper', desc:'A scrap of paper. 212, crossed out. 213, crossed out. 212.'},
+  mail_card:  {name:'a postcard to "the sea"',   sprite:'postcard', price:0, keep:true, from:'mail',   desc:'The lighthouse one. Marlow carried it for years. He decided you were close enough to the sea.'},
+  mail_env:   {name:'an envelope with your name on it', sprite:'envelope', price:0, keep:true, from:'mail', desc:'Nothing inside. Marlow just wanted to deliver you something.'},
+  old_tea:    {name:'a cup of Nan Ottie\'s tea', sprite:'yarn',     price:0, keep:true, from:'old',    desc:'It never gets cold. You\'ve stopped asking why.'},
+  old_stone:  {name:'a stone from her step',     sprite:'rock',     price:0, keep:true, from:'old',    desc:'The house let her take it. That\'s what she says.'},
+  kit_rock:   {name:'a free rock',               sprite:'rock',     price:0, keep:true, from:'kit',    desc:'Bean gave it to you for FREE. She has brought this up several times since.'},
+  kit_boot:   {name:'the other boot',            sprite:'boot',     price:0, keep:true, from:'kit',    desc:'Bean found it. It was "right where she left it."'},
+  noon_leaf:  {name:'a sun-warm leaf',           sprite:'leaf',     price:0, keep:true, from:'noon',   desc:'Noon kept it in the sun all morning so it would be warm for you.'},
+  noon_flower:{name:'a flower from the step',    sprite:'flower',   price:0, keep:true, from:'noon',   desc:'It grows right next to the step where Noon sits. Someone waters it at night.'},
+  nine_letter:{name:'a sealed letter',           sprite:'letter',   price:0, keep:true, from:'nine',   desc:'From the pile at number nine. It has your name on it. The envelope is older than you are.'},
+  nine_stone: {name:'a cold stone',              sprite:'rock',     price:0, keep:true, from:'nine',   desc:'It stays cold, even in your pocket.'}
 };
+// STREET NEWS. most days, one small thing happened. the cats bring it up the first time you talk to them that day
+// (not every cat has something to say about every thing). picked by the date, so it stays the same all day.
+const NEWS_CHANCE = .65;   // how many days have news
+const NEWS = [
+  {id:'fountain', lines:{
+    keeper:'the fountain stopped at 7:14 this morning! i wrote it down! the clock didn\'t stop, so it\'s not my fault.',
+    old:'the fountain stopped this morning. it does that when it\'s thinking.',
+    kit:'the fountain stopped so i checked it for coins. there were no coins. i want that on record.',
+    noon:'the fountain went quiet this morning! it was so quiet i could hear the sun! sort of!'}},
+  {id:'thirteen', lines:{
+    keeper:'it struck THIRTEEN last night. i counted twice. i don\'t know how to wind it for thirteen. nobody does.',
+    lamp:'clock struck thirteen last night. lamp three went out right after. don\'t look at me like that.',
+    nine:'thirteen. i heard it. i think it was for me.',
+    old:'thirteen again. it does that every few years. it\'s just catching up.'}},
+  {id:'chair', lines:{
+    mail:'there was a chair in the middle of the street this morning. i delivered around it. it\'s gone now.',
+    kit:'somebody left a CHAIR. i was going to sell it. then it left. chairs don\'t LEAVE.',
+    lamp:'someone put a chair under lamp three. facing it. like it was waiting for a show.',
+    noon:'i sat in the chair! it was a good chair! then i got up and it wasn\'t there anymore!'}},
+  {id:'wrongmail', lines:{
+    mail:'every letter went to the wrong house today. i checked them all twice. i think the houses moved. a little.',
+    old:'i got someone else\'s mail today, dear. it was from me. it usually is.',
+    keeper:'i got a letter addressed to the clock! wait. that\'s normal. never mind!'}},
+  {id:'wind', lines:{
+    noon:'there was a warm wind this morning! it came from the far end! nothing warm comes from there!',
+    nine:'the wind went the wrong way today. it was looking for someone.',
+    lamp:'wind pushed every lamp the same way. east. lamps don\'t agree on anything.'}},
+  {id:'closed', lines:{
+    kit:'i was closed FOREVER this morning. it was a whole thing. i\'m back now. forever was shorter than i thought.',
+    keeper:'bean closed forever! it lasted fifty-one minutes! i timed it!',
+    mail:'bean asked me to deliver her a letter saying she was closed. she was standing right there.'}},
+  {id:'prints', lines:{
+    old:'little footprints down the whole street. they stopped at my step. i left a saucer out.',
+    kit:'there were footprints this morning and they were NOT mine. i measured.',
+    noon:'someone walked right up to my step last night! the prints were the same size as mine!',
+    nine:'...the prints were mine. i was looking for the warm step. it was too dark.'}},
+  {id:'noonlamps', lines:{
+    lamp:'every lamp lit at noon today. for one second. i was asleep. i\'m not happy about it.',
+    noon:'the lamps came on at noon! MY time! then they went off like they were embarrassed!',
+    keeper:'all the lamps blinked at exactly twelve! i\'m very proud of them for some reason!'}},
+  {id:'rainup', lines:{
+    noon:'it rained UP this morning! just for a minute! i got so dry!',
+    mail:'the rain went the wrong way for a minute this morning. my letters stayed dry. i\'m not complaining.',
+    kit:'it rained up. i tried to sell the rain. it wouldn\'t stay in the bucket.'}},
+  {id:'bird', lines:{
+    keeper:'the fountain bird was facing the tower this morning. it\'s never done that in daylight. i\'m timing it now.',
+    old:'the bird on the fountain turned around today. it does that when someone new arrives. hello, by the way.',
+    noon:'the fountain bird looked right at me! i waved! it didn\'t wave back. it\'s a statue. still!'}},
+  {id:'extralamp', lines:{
+    lamp:'there was an extra lamp last night. one more than there should be. i lit it anyway. it seemed to expect me.',
+    nine:'the extra lamp was for me, i think. someone was being kind.',
+    keeper:'bram says there was an extra lamp! i counted! there wasn\'t! he says i counted wrong! i NEVER count wrong! (i sometimes count wrong.)'}},
+  {id:'sneeze', lines:{
+    keeper:'the clock made a sound like a sneeze at noon. i said bless it. it ticked back. i think that was thank you.',
+    lamp:'heard the tower sneeze. didn\'t say anything. not my tower.',
+    kit:'the clock sneezed and i said "bless you" and now pim says i owe it a button. for manners.'}},
+  {id:'buttons', lines:{
+    kit:'there were buttons EVERYWHERE this morning. i picked up eleven. the market is going to crash.',
+    mail:'there was a button in every mailbox this morning. i didn\'t put them there. i checked my bag twice.',
+    old:'buttons all over the street this morning. it happens. the street is generous when it\'s in a good mood.'}},
+  {id:'quiet', lines:{
+    keeper:'the clock went SILENT for an hour. it was still ticking. i just couldn\'t HEAR it. worst hour of my life.',
+    noon:'everything was so quiet for an hour! i could hear my own whiskers!',
+    nine:'the quiet hour. i liked it. it sounded like three in the morning, but in daylight.'}},
+  {id:'hat', lines:{
+    old:'my hat blew off this morning, dear. went all the way down the street and came right back. it doesn\'t like to be away long.',
+    kit:'nan ottie\'s hat came FLYING past the crate. i almost sold it. it came back on its own. i\'m a little offended.',
+    lamp:'hat went past the bench. then back past the bench. didn\'t open my eyes. didn\'t need to.'}},
+  {id:'warmstep', lines:{
+    noon:'the step was warm all day! not just at dusk! ALL DAY!',
+    nine:'i left the light on all day. by accident. ...by accident.',
+    old:'the little step under the lit window was warm all day. someone\'s been thinking about someone.'}}
+];
+
+// LOST THINGS. some days, one cat has dropped something. find it, pick it up, give it back.
+// layers = when you can see it lying there.
+const LOST_CHANCE = .5;
+const LOST = [
+  {id:'lost_gear',   owner:'keeper', sprite:'gear',     place:'street', x:628, layers:['morning','afternoon','dusk'],
+   found:'A gear, lying in the road. It\'s still ticking.',
+   back:'MY GEAR! that\'s the one that holds up wednesday! thank you thank you thank you!'},
+  {id:'lost_letter', owner:'mail',   sprite:'letter',   place:'square', x:215, layers:['morning','afternoon','dusk'],
+   found:'A letter, stuck in a bush. The wind had it for a while.',
+   back:'oh. that one got away from me. thank you. it\'s for nan ottie. or the house. same thing.'},
+  {id:'lost_cup',    owner:'old',    sprite:'yarn',     place:'square', x:690, layers:['morning','afternoon','dusk','night'],
+   found:'A teacup, left on the edge of the fountain. Still warm.',
+   back:'there it is. i put it down sometime around spring. thank you, dear.'},
+  {id:'lost_bulb',   owner:'lamp',   sprite:'bulb',     place:'street', x:380, layers:['morning','afternoon'],
+   found:'A light bulb in the gutter. It flickers when you shake it.',
+   back:'that\'s my spare. i didn\'t lose it. it left. ...thanks.'},
+  {id:'lost_rock',   owner:'kit',    sprite:'rock',     place:'far',    x:640, layers:['morning','afternoon','dusk'],
+   found:'A rock with a tiny price tag on it. "3 buttons (firm)."',
+   back:'MY INVENTORY!! where was it?? the FAR END?? i don\'t go there!! ...how did it get there.'},
+  {id:'lost_drawing',owner:'noon',   sprite:'postcard', place:'far',    x:330, layers:['dusk','night','late'],
+   found:'A drawing of the sun on the back of a postcard, signed with a paw. It was near number nine.',
+   back:'that\'s my drawing! i left it by my step... how did it get all the way to the far end?'},
+  {id:'lost_pencil', owner:'mail',   sprite:'pencil_ground', place:'far', x:640, w:46, layers:['morning','afternoon','dusk'],
+   found:'A pencil in the grass near the stump. The end has been chewed a little. Politely.',
+   back:'...my pencil. nobody ever finds it. you found it. i don\'t know what to do with my face right now.'},
+  {id:'lost_book',   owner:'old',    sprite:'book1',    place:'square', x:215, w:50, layers:['morning','afternoon'],
+   found:'A small book, face down in the grass. The title has worn off. Inside it says "MINE — N.O."',
+   back:'my book! i read the last page first, dear. i like to know if it ends well. it does. ...thank you.'},
+  {id:'lost_mouse',  owner:'kit',    sprite:'mouse',    place:'street', x:628, layers:['dusk','night'],
+   found:'A toy mouse in the road. It squeaks once when you pick it up. Only once.',
+   back:'my DISPLAY MODEL. it\'s not for sale. it\'s the one i squeak to test the others.'},
+  {id:'lost_notebook', owner:'nine', sprite:'notebook', place:'far',    x:330, layers:['morning','afternoon','dusk'],
+   found:'A notebook tied with a ribbon. The first page says "things i saw today." Then nothing for a long time. Then a drawing of a white cat.',
+   back:'...you read the first page. that\'s alright. that page was the brave one.'}
+];
+const LOST_WRONG = 'that\'s not mine. ...looks like {owner}\'s, though.';
+
+// MOODS. every cat has a mood from -3 (awful) to 3 (great). it drifts back to 0 by 1 a day, so being away never hurts.
+// only cats with lines here show it. low = mood -2 or worse, high = 2 or better.
+const MOOD_LINES = {
+  lamp:   {low:['not today.', '(he turns away and stares at a lamp that isn\'t lit.)'],
+           high:['oh. it\'s you. good. i mean it this time.', '(he almost smiles. then he remembers you\'re watching.)']},
+  keeper: {low:['hi. sorry. i\'m... not late today. that\'s the problem.', '(he\'s turning his key over and over in his paws.)'],
+           high:['HELLO! everything is on time! even me! almost!', 'you\'re here! the clock\'s going to tick extra loud for you!']},
+  mail:   {low:['the route was long today. longer than yesterday. i don\'t know how.', '(he\'s holding a letter but not looking at it.)'],
+           high:['everyone was home today. every single house. that never happens.', 'i whistled on the route today. don\'t tell anyone. i can\'t whistle.']},
+  old:    {low:['oh, it\'s you. sit if you like. i\'m not much company today.', '(she\'s looking down the street like she\'s waiting for someone who isn\'t coming.)'],
+           high:['there you are! the house has been asking about you.', 'what a day, dear. nothing happened and it was perfect.']},
+  kit:    {low:['business is bad. VERY bad. i sold nothing. i sold LESS than nothing.', '(she\'s counting her buttons very slowly, like there might be fewer this time.)'],
+           high:['BUSINESS IS BOOMING. i don\'t know why. don\'t ask questions.', 'i\'m in such a good mood i\'d sell you a rock for HALF. (it would still be full price.)']},
+  noon:   {low:['the sun went behind a cloud and didn\'t come back for a long time. i didn\'t like it.', '(Noon is sitting very small today.)'],
+           high:['i feel like the sun today! i\'m so warm! you\'re warm too!', 'everything is good! the step! the sky! you!']},
+  nine:   {low:['...not tonight.', '(they don\'t look away from the window.)'],
+           high:['you came. good. ...i mean that.', 'the light seems brighter tonight. maybe it\'s you.']}
+};
+
+// BRAM AND PIM. how they feel about each other, from -10 to 10. nobody ever sees the number.
+// it drifts a little each day on its own (but never past randomMin/randomMax, so they can't fall out without you).
+// at breakAt or below they fall out, and stay that way until you talk both of them into making up.
+const PAIR_BRAM_PIM = {
+  id:'bram_pim', a:'lamp', b:'keeper', start:2, randomMin:-4, randomMax:8, breakAt:-6,
+  journal:{fell:'fell_out', made:'made_up', best:'best_friends'},
+  stages:[{id:'best', min:9}, {id:'close', min:5}, {id:'normal', min:0}, {id:'sour', min:-99}],
+  lines:{
+    lamp:{
+      best:  ['pim came by at dusk and held the ladder. he talked the whole time. ...it was fine. it was good, actually.',
+              'if you see pim, tell him lamp three says hi. i\'m not saying it. lamp three is.'],
+      close: ['pim left a gear on the bench for me. i don\'t know what it does. i\'m keeping it.',
+              'pim\'s alright. don\'t tell him i said that. he\'ll make it a whole thing.'],
+      sour:  ['pim says i\'m "slow." i\'m not slow. i\'m thorough.',
+              'if pim comes by, i\'m asleep. even if i\'m clearly awake.'],
+      broken:['...don\'t say his name.',
+              'the clock\'s loud tonight. it\'s always loud. i just notice now.']},
+    keeper:{
+      best:  ['bram let me hold the pole! for a whole minute! we\'re basically brothers now! he says we\'re not! we are!',
+              'bram and i watched the lamps come on from the tower! he says it was "fine"! that means amazing!'],
+      close: ['bram waved at me this morning! well. he lifted one paw. it counts!',
+              'i saved bram a seat by the fountain. he didn\'t come. but he looked at it!'],
+      sour:  ['bram said my clock is "too loud." it\'s a CLOCK. that\'s the job!',
+              'i\'m not talking about bram today. ...okay, one thing. he\'s wrong.'],
+      broken:['i\'m not late for anything anymore. there\'s nothing to be late to.',
+              'bram doesn\'t nod at the tower anymore. i noticed. i notice everything. it\'s a curse.']}
+  },
+  // what they say when you ask "what do you think of ___?" (normal uses their usual answer)
+  opinions:{
+    lamp:  {best:'pim. ...my best friend. i said it once. don\'t make me say it again.', close:'pim\'s good. loud, but good.',
+            sour:'pim thinks the whole street runs on his clock. it doesn\'t. it runs on lamps.', broken:'who?'},
+    keeper:{best:'BRAM! best friend! and this time he agrees! (he nodded. that\'s agreeing.)', close:'bram\'s warming up to me! like a lamp! slowly!',
+            sour:'bram\'s grumpy. grumpier than usual. at me specifically.', broken:'...i\'d rather not. ask me tomorrow. or the day after.'}
+  },
+  // things you can say. rel = change to how they feel about each other. mood = change to this cat's mood.
+  // other = change to the OTHER cat's mood. when = which stages it shows up in. once a day each.
+  actions:{
+    nice:  {when:['sour','normal','close','best'], rel:1, mood:1,
+            lamp:  {label:'pim said something nice about you', answer:'he did? ...what did he say. no. don\'t tell me. ...was it about the lamps?'},
+            keeper:{label:'bram said something nice about you', answer:'HE DID? what was it? no, don\'t say, i want to imagine it! oh, this is the best day!'}},
+    gossip:{when:['sour','normal','close','best'], rel:-2, mood:-1, mean:true,
+            lamp:  {label:'pim says you\'re slow', answer:'...slow. right. good to know.'},
+            keeper:{label:'bram says your clock is annoying', answer:'annoying? the CLOCK? ...okay. okay. that\'s fine. i\'m fine.'}},
+    side:  {when:['sour'], rel:-1, mood:1, other:-1, mean:true,
+            lamp:  {label:'you\'re right about pim', answer:'see? somebody gets it.'},
+            keeper:{label:'you\'re right about bram', answer:'THANK you! i knew it! somebody\'s on my side!'}},
+    mend:  {when:['broken'],
+            lamp:  {label:'you should talk to pim', answer:'...maybe. if he talks first.', done:'...fine. tell him he can sit on the bench. at dusk. not before.'},
+            keeper:{label:'you should talk to bram', answer:'...do you think he\'d want to? ...okay. okay. i\'ll try.', done:'really? REALLY? okay! i\'m going now! no, tomorrow! no, NOW!'}}
+  }
+};
+
+// CATS TALKING TO EACH OTHER. when you arrive somewhere and both cats are there (and you've met both),
+// sometimes they have a little back-and-forth. each scene plays at most once a day.
+// byStage: Bram and Pim's scene changes with how they're getting along.
+const SCENE_CHANCE = .5;
+const SCENES = [
+  {id:'mail_noon', place:'street', layer:'morning', cats:['noon','mail'], lines:[
+    ['noon','marlow! any mail for the window?'],
+    ['mail','not today.'],
+    ['noon','okay! tomorrow!'],
+    ['mail','(he watches Noon go back to the step. then he looks at the window for a long time.)']]},
+  {id:'keeper_old', place:'street', layer:'morning', cats:['keeper','old'], lines:[
+    ['keeper','nan ottie! good morning! i\'m late!'],
+    ['old','you\'re right on time, dear. for being late.'],
+    ['keeper','...is that good?'],
+    ['old','it\'s consistent.']]},
+  {id:'pim_bram', place:'street', layer:'afternoon', cats:['keeper','lamp'], pair:'bram_pim', byStage:{
+    normal:[['keeper','bram! bram. are you awake?'], ['lamp','no.'], ['keeper','okay! i\'ll tell you later!'], ['lamp','...tell me what.'], ['keeper','later!']],
+    close: [['keeper','bram. psst. i fixed the bench wobble.'], ['lamp','it didn\'t wobble.'], ['keeper','not anymore it doesn\'t!'], ['lamp','...thanks, pim.']],
+    best:  [['keeper','(he sets a gear down next to the bench, very quietly, so it won\'t wake Bram.)'], ['lamp','i\'m awake.'], ['keeper','AH. ...it\'s for you.'], ['lamp','i know. i saw. ...thanks.']],
+    sour:  [['keeper','your lamps were late last night.'], ['lamp','my lamps are never late. your clock was early.'], ['keeper','CLOCKS ARE NEVER EARLY.'], ['lamp','zzz.']],
+    broken:[['keeper','(Pim walks past the bench. slows down. keeps walking.)'], ['lamp','(one eye opens. then it closes again.)']]}},
+  {id:'kit_mail', place:'street', layer:'afternoon', cats:['kit','mail'], lines:[
+    ['kit','marlow!! any mail for the shop??'],
+    ['mail','the shop is a crate, bean.'],
+    ['kit','a crate can get MAIL.'],
+    ['mail','...i\'ll see what i can do.']]},
+  {id:'old_kit', place:'street', layer:'afternoon', cats:['old','kit'], pair:'nan_bean', byStage:{
+    normal:[['old','bean, dear. how\'s business?'], ['kit','BOOMING. i sold a rock.'], ['old','just the one?'], ['kit','it was a very good rock.']],
+    best:  [['old','bean, dear. i saved you a cookie.'], ['kit','NAN OTTIE. you\'re my favorite customer.'], ['old','i\'ve never bought anything.'], ['kit','that\'s how good you are.']],
+    sour:  [['kit','(Bean turns the crate so it faces away from Nan Ottie\'s step.)'], ['old','...i can still see you, dear.'], ['kit','NO you can\'t.']],
+    broken:[['old','(Nan Ottie looks over at the crate. Bean doesn\'t look back.)']]}},
+  {id:'kit_lamp', place:'street', layer:'afternoon', cats:['kit','lamp'], pair:'bean_bram', byStage:{
+    normal:[['kit','bram. BRAM. you owe me two buttons.'], ['lamp','zzz.'], ['kit','i KNOW you\'re awake.'], ['lamp','...zzz.']],
+    best:  [['kit','(Bean leaves a rock on the bench next to Bram. a free one. it has a tiny sign on it that says PAID.)'], ['lamp','...thanks, kid.']],
+    sour:  [['kit','INTEREST, bram. it\'s been a WEEK.'], ['lamp','i don\'t owe you anything.'], ['kit','that\'s what DEBTORS say.']],
+    broken:[['kit','(Bean walks the long way around the bench.)'], ['lamp','(Bram pretends not to notice. he notices.)']]}},
+  {id:'lamp_noon', place:'street', layer:'dusk', cats:['noon','lamp'], lines:[
+    ['noon','bram... are you lighting them already...'],
+    ['lamp','it\'s dusk. that\'s the job.'],
+    ['noon','but then i always fall... asl...'],
+    ['lamp','(he lights the next lamp a little slower than usual.)']]},
+  {id:'old_lamp', place:'street', layer:'dusk', cats:['old','lamp'], lines:[
+    ['old','you missed a spot, dear.'],
+    ['lamp','lamps don\'t have spots.'],
+    ['old','that one does.'],
+    ['lamp','...it does.']]},
+  {id:'keeper_noon', place:'street', layer:'morning', cats:['keeper','noon'], lines:[
+    ['keeper','noon! good morning! what time is it?'],
+    ['noon','morning!'],
+    ['keeper','...that\'s not a time.'],
+    ['noon','it\'s the best time!'],
+    ['keeper','(he writes it down anyway.)']]},
+  {id:'old_mail', place:'street', layer:'morning', cats:['old','mail'], lines:[
+    ['old','anything for me, dear?'],
+    ['mail','three letters. all from you.'],
+    ['old','oh, good. i was wondering what i\'d say.']]},
+  {id:'keeper_mail', place:'street', layer:'afternoon', cats:['keeper','mail'], lines:[
+    ['keeper','marlow! tip!'],
+    ['mail','...another gear.'],
+    ['keeper','you\'re welcome!'],
+    ['mail','(he puts it in the bag with the others. the bag clanks.)']]},
+  {id:'kit_noon', place:'street', layer:'dusk', cats:['kit','noon'], lines:[
+    ['kit','noon. NOON. want to buy your shadow back?'],
+    ['noon','i already bought it!'],
+    ['kit','this is a different one. the evening one. it\'s longer.'],
+    ['noon','...how much?']]},
+  {id:'old_noon', place:'street', layer:'dusk', cats:['old','noon'], lines:[
+    ['old','sit with me a minute, dear.'],
+    ['noon','okay! ...what are we doing?'],
+    ['old','remembering.'],
+    ['noon','remembering what?'],
+    ['old','someone who used to sit right where you sit.']]},
+  {id:'noon_nine_night', place:'street', layer:'night', cats:['noon','nine'], lines:[
+    ['noon','is it always this quiet at night?'],
+    ['nine','only when you\'re here.'],
+    ['noon','is that good?'],
+    ['nine','it\'s the best kind.']]},
+  {id:'mail_nine', place:'far', layer:'late', cats:['mail','nine'], lines:[
+    ['mail','for number nine.'],
+    ['nine','thank you.'],
+    ['mail','you never open them in front of me.'],
+    ['nine','some letters you open alone.']]}
+];
+
+// NOON AND HOLLIS MEET. starts after the "both" letter (the one that says they'll probably never meet).
+// step 1: Noon wants to meet them, but always falls asleep when the lamps come on.
+// step 2: you ask Bram (at dusk) to light the lamps slower tonight. that night, Noon stays up.
+// step 3: you find them both under the lit window at night. they meet.
+// after that: some nights Noon is out with Hollis.
+// ALL LINES HERE ARE DRAFTS. rewrite them however you want.
+const NH = {
+  noonAsk:   {label:'do you want to meet them?',
+              answer:'...yes. so much. but i fall asleep when the lamps come on. every single time. could you help me stay awake? just once?'},
+  noonDusk1: ['i\'m trying to stay awake! the first lamp is... already... (Noon is asleep.)',
+              'if the lamps came on slower, maybe i could make it. they\'re so fast. it\'s like they want me to sleep.'],
+  bramAsk:   {label:'could you light the lamps slower tonight?',
+              answer:'...why.', then:'(you tell him it\'s for Noon.)', yes:'...fine. slower. not slow. slower. don\'t tell anyone.'},
+  noonDusk2: 'the lamps are so slow tonight... i\'m still awake! ...i\'m going to stay. under the window. i\'m going to stay up.',
+  nightWait: {noon:['i\'m awake. i\'m AWAKE. it\'s so dark. is it always this dark?', 'shh. i think they\'re coming.'],
+              nine:['...someone\'s on my step. at night. that\'s never happened.']},
+  meeting: [
+    ['noon','...hi.'],
+    ['nine','hi.'],
+    ['noon','you\'re the light.'],
+    ['nine','you\'re the warm step.'],
+    ['noon','i stayed up. bram lit them slow.'],
+    ['nine','i saw. i\'ve watched the lamps come on every night for a long time. tonight they took forever.'],
+    ['noon','is that bad?'],
+    ['nine','no. it was the best they\'ve ever been.'],
+    ['noon','(Noon sits down next to Hollis. neither of them says anything for a while. it\'s not the bad kind of quiet.)']
+  ],
+  // after they've met
+  nightTogether: 0.35,     // chance Noon is out at night with Hollis
+  after: {
+    noon:{night:['(Noon is sitting very close to Hollis. they\'re both looking up at the window.)', 'shh. we\'re listening to the lamps.', 'hollis says the dark is just the day with its eyes closed. i like that.'],
+          dusk:['i\'m going to try to stay up again tonight. no promises. the lamps are very convincing.'],
+          opinion:'hollis! they\'re real! they\'re quieter than i thought. that\'s good. i\'m loud enough for both of us.'},
+    nine:{night:['noon fell asleep on my shoulder last time. i didn\'t move for three hours. it was worth it.', '...the step is warm because they sit on it. i had it backwards for years.'],
+          opinion:'noon. ...they\'re exactly like their footsteps.'}
+  }
+};
+
+// BEAN AND BRAM. "bram owes me two buttons." starts as a small grudge.
+const PAIR_BEAN_BRAM = {
+  id:'bean_bram', a:'kit', b:'lamp', start:0, randomMin:-4, randomMax:8, breakAt:-6,
+  journal:{fell:'fell_out_bb', made:'made_up_bb', best:'best_bb'},
+  stages:[{id:'best', min:9}, {id:'close', min:5}, {id:'normal', min:0}, {id:'sour', min:-99}],
+  lines:{
+    kit:{
+      best:  ['bram paid me back! both buttons! i\'m framing them!', 'bram said i can sell lamp-light. i don\'t know how yet. but i have PERMISSION.'],
+      close: ['bram bought a rock. he says it\'s for "holding down papers." he doesn\'t have papers. we\'re friends now.', 'bram let me sit on the bench! the dent is NOT my size but i made it work!'],
+      sour:  ['bram owes me TWO buttons. it\'s been FOREVER. i\'m adding interest.', 'i put up a sign that says "no lamplighters." it\'s very small. he\'ll see it.'],
+      broken:['i\'m not selling to bram anymore. he knows why.', '(she glares at the bench for a long time.)']},
+    lamp:{
+      best:  ['paid bean back. two buttons. she cried. i\'m not talking about it.', 'the kid\'s going to run this street someday. i told her she could start with the bench.'],
+      close: ['bean gave me a "loyal customer discount." on nothing. i didn\'t buy anything. it was nice.', 'the kid waved at me with her sword. i waved back. with the pole.'],
+      sour:  ['the kid keeps saying i owe her buttons. i don\'t. ...i might.', 'there\'s a tiny sign by the crate. i\'m not going to read it.'],
+      broken:['don\'t bring up the crate.', '...the kid won\'t look at me. fine. fine.']}
+  },
+  opinions:{
+    kit: {best:'bram\'s my business partner! he doesn\'t know yet! it\'s a surprise!', close:'bram\'s okay. he still owes me. but he\'s okay.', sour:'bram OWES me. TWO. BUTTONS.', broken:'who? oh. the lamp guy. no comment.'},
+    lamp:{best:'the kid\'s going to be something. don\'t tell her. she already knows.', close:'bean\'s alright. loud. good at rocks.', sour:'she\'s charging me interest. on a debt i don\'t have.', broken:'...ask someone else.'}
+  },
+  actions:{
+    nice:  {when:['sour','normal','close','best'], rel:1, mood:1,
+            kit: {label:'bram says your shop is the best on the street', answer:'it\'s the ONLY shop on the street. ...but he SAID it? okay. OKAY. tell him he gets a discount.'},
+            lamp:{label:'bean says you\'re her favorite customer', answer:'...i\'ve never bought anything. ...she said that?'}},
+    gossip:{when:['sour','normal','close','best'], rel:-2, mood:-1, mean:true,
+            kit: {label:'bram says your rocks are just rocks', answer:'...they ARE rocks. that\'s the POINT. how DARE he.'},
+            lamp:{label:'bean says you\'ll never pay her back', answer:'...i was going to. was.'}},
+    side:  {when:['sour'], rel:-1, mood:1, other:-1, mean:true,
+            kit: {label:'he should pay you back', answer:'THANK you. finally. someone with BUSINESS SENSE.'},
+            lamp:{label:'you don\'t owe her anything', answer:'that\'s what i keep saying.'}},
+    mend:  {when:['broken'],
+            kit: {label:'you should make up with bram', answer:'...he\'d have to pay me back first. ...one button. ONE.', done:'fine. FINE. tell him we\'re square. ...and he can have a discount.'},
+            lamp:{label:'you should make up with bean', answer:'...i\'ll find two buttons. somewhere.', done:'...here. two buttons. give them to her. don\'t make a thing of it.'}}
+  }
+};
+
+// NAN OTTIE AND BEAN. Nan gave Bean her crate. starts warm.
+const PAIR_NAN_BEAN = {
+  id:'nan_bean', a:'old', b:'kit', start:4, randomMin:-4, randomMax:8, breakAt:-6,
+  journal:{fell:'fell_out_nb', made:'made_up_nb', best:'best_nb'},
+  stages:[{id:'best', min:9}, {id:'close', min:5}, {id:'normal', min:0}, {id:'sour', min:-99}],
+  lines:{
+    old:{
+      best:  ['bean brought me a rock today. for "the house." the house loved it.', 'i told bean she can have my hat someday. she asked if someday could be thursday.'],
+      close: ['bean sat on my step and counted her buttons out loud. all of them. twice. it was lovely.'],
+      sour:  ['bean said my stories are "old." well. yes, dear. so am i.', 'bean hasn\'t come by the step today. that\'s alright. the step will wait.'],
+      broken:['the crate was a gift. gifts don\'t come back. ...even when you\'d like them to.', '(she looks at the crate for a while and doesn\'t say anything.)']},
+    kit:{
+      best:  ['nan ottie is my BEST customer and she never buys anything. that\'s how good she is.', 'nan ottie says i can have her hat someday. i asked for a date. she laughed.'],
+      close: ['nan ottie gave me a cookie. i\'m not selling it. i\'m keeping it forever. (i ate it.)'],
+      sour:  ['nan ottie told me to "slow down." i\'m a business. businesses don\'t slow down.', 'i might move the crate. somewhere nan ottie can\'t see it. ...there\'s nowhere. it\'s fine.'],
+      broken:['i don\'t need the crate. i could sell out of a box. a different box.', '(she keeps glancing at Nan Ottie\'s step, then looking away fast.)']}
+  },
+  opinions:{
+    old:{best:'bean is the best thing on this street. don\'t tell the lamps.', close:'bean\'s a dear. a loud dear.', sour:'bean\'s young. she\'ll come round. young things do.', broken:'...i\'d rather not, dear.'},
+    kit:{best:'NAN OTTIE is the BEST. she gave me the crate. and a cookie. and advice. i only used the cookie.', close:'nan ottie\'s great. she says "dear" like it\'s a real word.', sour:'nan ottie thinks she knows EVERYTHING. ...she does know a lot.', broken:'...no comment. i don\'t have one.'}
+  },
+  actions:{
+    nice:  {when:['sour','normal','close','best'], rel:1, mood:1,
+            old:{label:'bean says you\'re the best', answer:'did she? ...that girl. go tell her i saved her a cookie.'},
+            kit:{label:'nan ottie says you\'re a dear', answer:'she SAID that? about ME? ...i\'m going to have to give her a discount. on everything. forever.'}},
+    gossip:{when:['sour','normal','close','best'], rel:-2, mood:-1, mean:true,
+            old:{label:'bean says your stories are boring', answer:'...boring. well. i\'ll keep them to myself, then.'},
+            kit:{label:'nan ottie says your shop is a mess', answer:'it\'s ORGANIZED. it\'s just organized in a way only i understand.'}},
+    side:  {when:['sour'], rel:-1, mood:1, other:-1, mean:true,
+            old:{label:'she should listen to you more', answer:'thank you, dear. someone should.'},
+            kit:{label:'you know what you\'re doing', answer:'I KNOW. thank you. FINALLY.'}},
+    mend:  {when:['broken'],
+            old:{label:'you should make up with bean', answer:'...i suppose i could leave a cookie on the crate.', done:'oh, good. tell her the step\'s open. it always was.'},
+            kit:{label:'you should make up with nan ottie', answer:'...maybe. if she says sorry. or if she has a cookie.', done:'...okay. i\'ll go sit on the step. she can tell me a story. a LONG one. i don\'t mind.'}}
+  }
+};
+const PAIRS = [PAIR_BRAM_PIM, PAIR_BEAN_BRAM, PAIR_NAN_BEAN];
+
+// TEASING. one tease a day per cat. mood = how it lands (some cats secretly like it).
+const TEASE = {
+  lamp:   {label:'nice leaf. on your head.', mood:1, answer:'...ha. fine. that was a good one.'},
+  keeper: {label:'you\'re late, by the way', mood:-1, answer:'i KNOW. i know. ...was that a joke? ha. ha! okay.'},
+  mail:   {label:'your tail drags on the ground, you know', mood:-1, answer:'...i know. it\'s been doing that for years. thank you for noticing, i suppose.'},
+  old:    {label:'is the hat holding your ears on?', mood:1, answer:'ha! you\'re a cheeky one. i like that.'},
+  kit:    {label:'nice sword. very scary.', mood:1, answer:'it IS scary. ...you\'re joking. i\'m adding that joke to my inventory.'},
+  noon:   {label:'you fell asleep standing up yesterday', mood:-1, answer:'i did NOT. ...did i? oh no. was i standing?'},
+  nine:   {label:'you\'re very hard to see, you know', mood:1, answer:'...that\'s the point. but thank you for trying.'}
+};
+
+// WRITING LETTERS. you write to a cat from the letters tab; Marlow carries one letter a day.
+// the reply comes the next time you visit. friend/mood = what your letter does to them.
+const WRITE = {
+  kinds:[
+    {id:'hello',    text:'hi! just writing to say hi.',                friend:1, mood:1},
+    {id:'thanks',   text:'thank you for everything. really.',          friend:2, mood:1},
+    {id:'question', text:'what\'s something nobody knows about you?',  friend:1, mood:0},
+    {id:'mean',     text:'honestly? you\'re kind of annoying.',         friend:-2, mean:true}
+  ],
+  meanMood:{lamp:-1, keeper:-2, mail:-2, old:0, kit:-1, noon:-2, nine:-1},   // how much the mean letter stings
+  posted:'(Marlow will carry it. look for a reply next time you come back.)',
+  full:'Marlow already has a letter from you today. one a day. his bag isn\'t that big.',
+  replies:{
+    lamp:  {hello:'you wrote to me. nobody writes to me.\n\n...hi.\n— bram',
+            thanks:'for what.\n\n...okay. you\'re welcome. don\'t do it again.\n\n(do it again.)\n— bram',
+            question:'i talk to the lamps when nobody\'s around. lamp three talks back.\n\ndon\'t tell pim.\n— bram',
+            mean:'noted.\n— bram'},
+    keeper:{hello:'HI!!!\n\ni got your letter at 9:41 and read it at 9:42! that\'s the fastest i\'ve ever been at anything!\n— pim',
+            thanks:'THANK YOU for the thank you! now i owe you one! i\'ll be late with it!\n— pim',
+            question:'i\'ve never actually heard the clock strike twelve. i\'m always on the stairs when it happens. every single time.\n— pim',
+            mean:'oh. okay.\n\ni read it twice in case it got nicer. it didn\'t.\n— pim'},
+    mail:  {hello:'it\'s strange getting a letter. i usually just carry them.\n\ni kept this one in my front pocket all day.\n— marlow',
+            thanks:'you\'re welcome. i don\'t hear that much. i\'ll hold onto it.\n— marlow',
+            question:'i\'ve never been to the end of my route. it keeps going. i always turn around before it stops.\n— marlow',
+            mean:'i delivered this one to myself. it was a long walk.\n— marlow'},
+    old:   {hello:'hello to you too, dear. the house says hello as well. it doesn\'t write.\n— nan ottie',
+            thanks:'nonsense. thank YOU. you come by. that\'s more than most.\n— nan ottie',
+            question:'i was here before the lamps. that\'s all i\'ll say. the rest is the house\'s to tell.\n— nan ottie',
+            mean:'dear, i\'ve been called worse by better.\n\ncome sit on the step when you\'ve calmed down.\n— nan ottie'},
+    kit:   {hello:'HI.\n\nthis letter is worth 1 button. you owe me 1 button.\n\n(just kidding.)\n\n(unless?)\n— bean',
+            thanks:'you\'re WELCOME. i\'m putting this letter in the shop. it\'s not for sale. it\'s for DISPLAY.\n— bean',
+            question:'i don\'t know where the other boot went. nobody does. that\'s the scariest thing on the whole street.\n— bean',
+            mean:'i\'m putting this letter in the shop. for sale. one button.\n\nit\'s worth less than that.\n— bean'},
+    noon:  {hello:'HI!!! you wrote to me!!! i put it in the sun so it would stay warm!\n— noon',
+            thanks:'thank YOU! for what? doesn\'t matter! thank you!\n— noon',
+            question:'sometimes i wake up and there\'s one more leaf on the step than when i fell asleep. i think it\'s a present.\n— noon',
+            mean:'oh.\n\ni\'m sorry. i\'ll try to be less... me? i don\'t know how to do that.\n— noon'},
+    nine:  {hello:'...hello.\n\ni read it under the window. twice.\n— h.',
+            thanks:'for what.\n\n...never mind. i know what.\n— h.',
+            question:'i don\'t remember coming here. i remember being here. those are different.\n— h.',
+            mean:'...that\'s alright. i\'ve been called nothing for a long time. annoying is something.\n— h.'}
+  }
+};
+
+// STORIES THAT TAKE A WHILE. each one moves forward at most one step a day.
+// type 'topic' = asking one of the cat's usual questions, 'ask' = a new chat option, 'look' = clicking a thing.
+// j = the journal entry it writes (its hint shows in the journal only when it's the next step).
+const STORIES = {
+  clock: [
+    {type:'topic', cat:'keeper', topic:'winds', j:'clk1'},
+    {type:'ask', cat:'lamp', layer:'late', label:'do you know who winds the clock?', j:'clk2',
+     answer:'i light lamps. clocks are pim\'s problem. ...though i hear it every night at 3:04. right when lamp three goes out.'},
+    {type:'look', thing:'d', layer:'late', j:'clk3',
+     text:'The plant leans toward the tower. You wait. At 3:04 lamp three goes out, the clock ticks once, very loud, and somewhere a key turns. There\'s nobody at the tower door.'},
+    {type:'ask', cat:'keeper', label:'i heard a key turn in the tower at 3:04', j:'clk4',
+     answer:'a KEY? i have the key! ...i have A key. it opens the clock, and one door i\'ve never found. i always thought it was being dramatic.'},
+    {type:'ask', cat:'old', label:'pim\'s key opens a door he\'s never found. any ideas?', j:'clk5',
+     answer:'oh, i know that key, dear. it fit the door of the tenth house. the house moved, though. houses do.'},
+    {type:'ask', cat:'nine', layer:'late', label:'do you wind the clock?', j:'clk6', letter:'clock_end',
+     answer:'no. ...but whoever does comes from here. the door opens at 3:03 and shuts at 3:05. i\'ve never seen who. it seems polite not to look.'}
+  ],
+  ten: [
+    {type:'ask', cat:'old', need:{old:5}, label:'was there ever a tenth house?', j:'ten1',
+     answer:'right where bean\'s crate is now. it had a blue door. one morning it was gone, and the far end had a number nine. houses do what they like, dear.'},
+    {type:'look', thing:'c', layers:['morning','dusk','night','late'], j:'ten2',
+     text:'You look under the crate. There\'s a faint square pressed into the ground, like something heavy stood here for a long time. In the corner, a chip of blue paint.'},
+    {type:'look', thing:'n', j:'ten3',
+     text:'You look at number nine properly this time. The door is blue. The exact same blue.'},
+    {type:'ask', cat:'mail', label:'number nine used to be the tenth house', j:'ten4', letter:'ten_end',
+     answer:'...that\'s why it\'s on my route even though it isn\'t. it remembers where it used to be. so do i, i suppose.'}
+  ]
+};
+
+// SOUNDS. everything is made in the browser, no sound files. volumes are 0-1 and kept low on purpose.
+// voice = the pitch of the little blips while a cat's words type out (lower = deeper voice), speed = blip every N letters.
+const SOUND = {
+  master: .5,
+  voices: {lamp:{pitch:150, wave:'triangle', speed:3}, keeper:{pitch:540, wave:'square', speed:2}, mail:{pitch:210, wave:'sine', speed:3},
+           old:{pitch:300, wave:'sine', speed:3}, kit:{pitch:720, wave:'square', speed:2}, noon:{pitch:620, wave:'sine', speed:2},
+           nine:{pitch:120, wave:'sine', speed:4}, moon:{pitch:880, wave:'sine', speed:4}},
+  blipVol: .05, tickVol: .018, windVol: .035, rainVol: .07, cricketVol: .02
+};
+
+// CATS GIVING YOU THINGS. once they like you a bit, a cat might hand you something when you say hi.
+// at most one gift a day on the whole street, and each cat waits a few days before giving again.
+const GIFT_RULES = { minFriend:4, chance:.3, gapDays:3 };
+const GIFTS_FROM = {
+  lamp:   [{item:'bram_bulb', line:'here. it\'s from lamp three. it\'s retired. don\'t make it a whole thing.'},
+           {item:'bram_leaf', line:'(he takes a leaf off the top of his head, looks at it for a while, and hands it to you.)'}],
+  keeper: [{item:'pim_gear',  line:'this was left over after i fixed the clock! the clock is fine! probably! you hold onto it, just in case!'},
+           {item:'pim_count', line:'here! today\'s stair count! i don\'t need it, i\'ll count again tomorrow!'}],
+  mail:   [{item:'mail_card', line:'i\'ve carried this one for years. it\'s addressed to the sea. i think it would rather be with you.'},
+           {item:'mail_env',  line:'this one\'s for you. it\'s empty. i just wanted to deliver you something.'}],
+  old:    [{item:'old_tea',   line:'drink it slowly, dear. or don\'t drink it at all. it\'ll keep.'},
+           {item:'old_stone', line:'the house wanted you to have this. don\'t ask me how i know.'}],
+  kit:    [{item:'kit_rock',  line:'here. it\'s free. FREE. don\'t tell anyone. this never happened.'},
+           {item:'kit_boot',  line:'i found the other boot!! it was right where i left it!! you can have it. i\'ve moved on.'}],
+  noon:   [{item:'noon_leaf', line:'i kept this in the sun all morning! feel it! it\'s warm! it\'s for you!'},
+           {item:'noon_flower', line:'this was growing right by my step. i think someone waters it at night.'}],
+  nine:   [{item:'nine_letter', line:'...this one has your name on it. it was here before you were.'},
+           {item:'nine_stone',  line:'(they put a small cold stone in your paw. that\'s all.)'}]
+};
+// what a cat says if you try to give their gift back to them
+const GIFT_BACK = 'that\'s yours. i gave it to you. keep it.';
 const STOCK_SIZE = 4;          // how many things Bean sells each day
 const START_BUTTONS = 3;       // buttons you start with
 
-const POLL = { id:'poll1', q:'What should Bean sell next?', options:['a jar of fog','one (1) boot','the sword (no)','a nap'], fake:[41,19,7,23] };
+const POLL = { id:'poll1', q:'What should Bean sell next?', options:['a bucket of fog','one (1) boot','the sword (no)','a nap'], fake:[41,19,7,23] };
 
 const WEATHER_BY_SEASON = {
   winter:['clear','clear','snow','snow','fog'], spring:['clear','clear','rain','rain','fog'],
@@ -849,7 +1526,7 @@ const WEATHER_BY_SEASON = {
 };
 
 /* ================= SCENE: your drawings ================= */
-const SPR = {"house1": [384, 397, 359], "house2": [286, 319, 310], "house3": [437, 329, 315], "house4": [328, 248, 239], "tower": [259, 500, 489], "lamp1": [86, 269, 263], "lamp2": [124, 247, 241], "board": [273, 232, 226], "cat_stand": [139, 155, 149], "cat_sit": [93, 121, 99], "moon_cat": [126, 191, 185], "moon_face": [159, 155, 149], "sun": [262, 242, 236], "cloud1": [454, 104, 98], "cloud2": [468, 126, 120], "cloud3": [419, 102, 96], "crate": [171, 161, 155], "box_bars": [147, 136, 130], "bench": [240, 144, 138], "plant": [101, 197, 191], "flowerpot": [70, 112, 106], "mailbox_post": [85, 178, 172], "mailbox_wall": [117, 172, 166], "dropbox": [117, 146, 140], "jar": [76, 116, 110], "books_stack": [126, 75, 69], "books2": [86, 53, 47], "book1": [90, 32, 26], "notebook": [76, 94, 88], "fence": [274, 167, 161], "paper_wide": [131, 84, 78], "paper_big": [160, 128, 122], "bubble_big": [138, 124, 118], "bubble_a": [127, 76, 70], "bubble_s": [89, 80, 74], "lamp_stand": [127, 133, 127], "lamp_pole": [164, 203, 197], "lamp_sit": [118, 105, 99], "zzz": [124, 120, 114], "cat_eyes": [119, 152, 146], "keeper": [160, 150, 144], "mail": [147, 178, 172], "oldcat": [159, 164, 158], "kitten": [102, 106, 100], "envelope": [90, 61, 55], "letter": [85, 102, 96], "pencils": [67, 107, 101], "house9": [424, 392, 386], "fountain": [187, 197, 191], "tree_apple": [188, 261, 255], "tree_round": [167, 220, 214], "pine1": [186, 214, 208], "pine2": [119, 230, 224], "stump": [167, 65, 59], "bush1": [50, 34, 28], "bush2": [54, 38, 32], "plant2": [41, 43, 37], "flower": [52, 44, 38], "basket": [101, 80, 74], "signpost": [105, 134, 128], "sign9": [113, 120, 114], "rock": [56, 38, 32], "boot": [63, 62, 56], "leaf": [41, 50, 44], "bulb": [39, 51, 45], "gear": [48, 47, 41], "postcard": [67, 57, 51], "yarn": [55, 40, 34], "mouse": [81, 46, 40], "cup": [43, 51, 45], "bag": [64, 78, 72], "bowl": [81, 78, 72], "button": [51, 51, 45], "button_small": [45, 31, 25], "grass1": [84, 41, 35], "grass2": [75, 39, 33], "grass3": [94, 64, 58], "grass4": [51, 33, 27], "grass5": [42, 33, 27]};
+const SPR = {"house1": [384, 397, 359, 0.5], "house2": [286, 319, 310, 0.5], "house3": [437, 329, 315, 0.5], "house4": [328, 248, 239, 0.5], "tower": [259, 500, 489, 0.5], "lamp1": [86, 269, 263, 0.5], "lamp2": [124, 247, 241, 0.5], "board": [273, 232, 226, 0.5], "cat_stand": [139, 155, 148, 0.62], "cat_sit": [93, 121, 99, 0.6], "moon_cat": [126, 191, 185, 0.5], "moon_face": [159, 155, 149, 0.5], "sun": [262, 242, 236, 0.5], "cloud1": [454, 104, 98, 0.5], "cloud2": [468, 126, 120, 0.5], "cloud3": [419, 102, 96, 0.5], "crate": [171, 161, 155, 0.5], "box_bars": [147, 136, 130, 0.5], "bench": [240, 144, 138, 0.5], "plant": [101, 197, 191, 0.5], "flowerpot": [70, 112, 106, 0.5], "mailbox_post": [85, 178, 172, 0.5], "mailbox_wall": [117, 172, 166, 0.5], "dropbox": [117, 146, 140, 0.5], "jar": [76, 116, 110, 0.5], "books_stack": [126, 75, 69, 0.5], "books2": [86, 53, 47, 0.5], "book1": [90, 32, 26, 0.5], "notebook": [76, 94, 88, 0.5], "fence": [274, 167, 161, 0.5], "paper_wide": [131, 84, 78, 0.5], "paper_big": [160, 128, 122, 0.5], "bubble_big": [138, 124, 118, 0.5], "bubble_a": [127, 76, 70, 0.5], "bubble_s": [89, 80, 74, 0.5], "lamp_stand": [127, 133, 126, 0.6], "lamp_pole": [164, 203, 197, 0.42], "lamp_sit": [118, 105, 98, 0.62], "zzz": [124, 120, 114, 0.5], "cat_eyes": [119, 152, 145, 0.55], "keeper": [160, 150, 143, 0.59], "mail": [147, 178, 153, 0.64], "oldcat": [159, 164, 157, 0.63], "kitten": [102, 106, 99, 0.51], "envelope": [90, 61, 55, 0.5], "letter": [85, 102, 96, 0.5], "pencils": [67, 107, 101, 0.5], "house9": [424, 392, 386, 0.5], "fountain": [187, 197, 191, 0.5], "tree_apple": [188, 261, 255, 0.5], "tree_round": [167, 220, 214, 0.5], "pine1": [186, 214, 208, 0.5], "pine2": [119, 230, 224, 0.5], "stump": [167, 65, 59, 0.5], "bush1": [50, 34, 28, 0.5], "bush2": [54, 38, 32, 0.5], "plant2": [41, 43, 37, 0.5], "flower": [52, 44, 38, 0.5], "basket": [101, 80, 74, 0.5], "signpost": [105, 134, 128, 0.5], "sign9": [113, 120, 114, 0.5], "rock": [56, 38, 32, 0.5], "boot": [63, 62, 56, 0.5], "leaf": [41, 50, 44, 0.5], "bulb": [39, 51, 45, 0.5], "gear": [48, 47, 41, 0.5], "postcard": [67, 57, 51, 0.5], "yarn": [55, 40, 34, 0.5], "mouse": [81, 46, 40, 0.5], "cup": [43, 51, 45, 0.5], "bag": [64, 78, 72, 0.5], "bowl": [81, 78, 72, 0.5], "button": [51, 51, 45, 0.5], "button_small": [45, 31, 25, 0.5], "grass1": [84, 41, 35, 0.5], "grass2": [75, 39, 33, 0.5], "grass3": [94, 64, 58, 0.5], "grass4": [51, 33, 27, 0.5], "grass5": [42, 33, 27, 0.5], "pencil": [22, 75, 75, 0.5], "pencil_ground": [75, 22, 22, 0.5], "pen": [19, 95, 95, 0.5], "pen_ground": [95, 19, 19, 0.5]};
 const BASE = 390;
 // Each place: buildings (back row), lamps, decorations, ground colour, which window groups light up when.
 const PLACES = {
@@ -906,6 +1583,7 @@ const ORB = {morning:['sun',90,90,.42], afternoon:['sun',300,20,.42], dusk:['sun
 const SKY_TINT = {morning:[1,.96,.92], afternoon:[1,1,1], dusk:[1,.85,.8], night:[.78,.8,.95], late:[.5,.82,.76]};
 const TINT = {morning:[1,.93,.88], afternoon:[1,1,1], dusk:[.9,.68,.78], night:[.38,.42,.72], late:[.22,.45,.43]};
 const CAT_SCALE = .75;
+const LOST_W = 34;   // how wide lost things look on the ground (scene units; the street is 1000 wide)
 const WINS = {house1:['h1cat','h1door'], house2:['h2door'], house3:['h3top','h3low'], tower:['clock','towerwin'], lamp1:['lamp1glass'], lamp2:['lamp2bulb'], house9:['h9cat']};
 
 /* ================= ENGINE ================= */
@@ -957,8 +1635,24 @@ function specialToday() {
 function sched(c, L) {
   const sp = specialToday();
   if (sp === 'longnight' && c.id === 'noon' && L === 'night') return {here:true, x:300, sprite:'cat_sit', zzz:true, where:'asleep under the lit window', doing:['asleep, right next to someone']};
+  if (c.id === 'noon' && L === 'night') { const o = nhNoonNight(); if (o) return o; }
   return c.schedule[L];
 }
+
+
+function hasQuest(c, L) {
+  if (!metC(c)) return false;
+  const day = dayKey(now());
+  if (mem.fav && mem.fav.day === favDay()) {
+    if (favorToAsk(c)) return true;
+    if ((mem.fav.thanks || []).some(id => (FAVORS.find(f => f.id === id) || {}).from === c.id)) return true;
+  }
+  if (Object.keys(mem.inv).some(k => mem.inv[k] > 0 && ITEMS[k] && ITEMS[k].to === c.id)) return true;
+  if (c.id === 'noon' && fp(c) >= 6 && mem.journal.includes('meet_nine') && !(mem.notes || {}).asked) return true;
+  if (c.id === 'lamp' && L === 'dusk' && mem.place === 'street' && mem.lampDay !== day && !game) return true;
+  return false;
+}
+const questMark = (x, y) => '<g class="qb"><g transform="translate(' + x.toFixed(0) + ',' + y.toFixed(0) + ')"><circle r="12" fill="#fffaf0" stroke="#2a2118" stroke-width="2.5"/><text y="6.5" text-anchor="middle" font-family="Gaegu, cursive" font-weight="700" font-size="19" fill="#c2412d">!</text></g></g>';
 
 /* ---------- build a place ---------- */
 let clockAt = null, ghosts = [], lampPos = [], game = null;
@@ -1006,7 +1700,13 @@ function drawClock() {
   $('clockText').textContent = SITE_TIME.toLowerCase() + ': ' + (fakeHour >= 0 ? (h%12||12)+':00 '+(h<12?'am':'pm') : d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase());
 }
 
-let anchor = [500, 200];
+let anchor = [500, 200], moonAt = [400, 100];
+// on phones the street is wider than the screen: slide it to show x (0..1000)
+function panTo(x, instant) {
+  if (innerWidth > 640) return;
+  const pan = $('pan'), W = pan.scrollWidth;
+  pan.scrollTo({left: Math.max(0, x / 1000 * W - pan.clientWidth / 2), behavior: instant ? 'auto' : 'smooth'});
+}
 function placeBubble() {
   const box = $('box'), stage = $('stage');
   if (innerWidth <= 640) return;
@@ -1018,7 +1718,7 @@ function placeBubble() {
   box.querySelectorAll('b,span,small').forEach(e => e.style.transform = flip ? 'scaleX(-1)' : 'none');
   const left = flip ? ax - bw + 16 : ax - 16;
   box.style.left = Math.max(4, Math.min(sw - bw - 4, left)) + 'px';
-  box.style.top = Math.max(4, ay - bh) + 'px';
+  box.style.top = (anchor[2] || ay - bh < 4 ? ay + 6 : ay - bh) + 'px';  // no room above (the moon): hang below
 }
 
 // the button drawing: mostly the round one, sometimes the small one
@@ -1028,7 +1728,8 @@ function drawScene(L, wx) {
   const pid = mem.place, P = PLACES[pid];
   const SP = specialToday();
   let [on, ox, oy, ok] = ORB[L]; if (SP === 'fullmoon' && (L === 'night' || L === 'late')) { on = 'moon_face'; ok = .8; ox = 700; oy = 20; }
-  $('orb').innerHTML = img(on, ox, oy, ok);
+  $('orb').innerHTML = on === 'moon_cat' ? '<g class="hot" id="moonHit" tabindex="0" role="button" aria-label="the moon cat">' + img(on, ox, oy, ok) + '</g>' : img(on, ox, oy, ok);
+  moonAt = [ox + SPR[on][0]*ok*.5, oy + SPR[on][1]*ok, 'below'];
   const mx = t => t[0]+' 0 0 0 0 0 '+t[1]+' 0 0 0 0 0 '+t[2]+' 0 0 0 0 0 1 0';
   let tn = TINT[L]; if (SP === 'halloween' && (L === 'dusk' || L === 'night')) tn = [tn[0]*1.15, tn[1]*.85, tn[2]*.7]; if (SP === 'fullmoon' && L === 'night') tn = [tn[0]*1.25, tn[1]*1.25, tn[2]*1.15];
   $('tintm').setAttribute('values', mx(tn)); $('tintm2').setAttribute('values', mx(SKY_TINT[L]));
@@ -1037,28 +1738,32 @@ function drawScene(L, wx) {
   document.querySelectorAll('.lit').forEach(r => { let w = (L === 'late' && SP !== 'longnight' && r.dataset.lamp !== undefined && +r.dataset.lamp === P.brokenLamp) ? null : want[r.dataset.g];
     if (game && r.dataset.lamp !== undefined) w = game.lit[+r.dataset.lamp] ? 'on' : null; r.setAttribute('opacity', w ? .92 : 0); r.classList.toggle('flick', w === 'flick'); });
   const lampsOn = L === 'dusk' || L === 'night' || L === 'late';
-  document.querySelectorAll('.lg').forEach(g => g.setAttribute('opacity', game ? (game.lit[+g.dataset.i] ? 1 : 0) : lampsOn && !(L === 'late' && SP !== 'longnight' && +g.dataset.i === P.brokenLamp) ? 1 : 0));
-  $('lamphits').innerHTML = game && pid === 'street' ? game.pos.map((p, i) => game.lit[i] ? '' : '<circle class="hot lh" data-i="'+i+'" cx="'+p[0].toFixed(0)+'" cy="'+p[1].toFixed(0)+'" r="30" fill="rgba(255,240,180,.25)" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>').join('') : '';
+  updateLamps();
   document.querySelectorAll('.ghost').forEach(g => g.style.opacity = L === 'late' ? 1 : L === 'night' ? (SP === 'fullmoon' ? .75 : .35) : .13);
   let cs = '';
   CHARS.forEach(c => {
     const s = sched(c, L); if (!s || !s.here || placeOf(s) !== pid) return;
     const sp = s.sprite || c.icon, w = SPR[sp][0]*CAT_SCALE, h = SPR[sp][1]*CAT_SCALE, x = s.x, by = s.y || 456;
-    const sx = sp === 'cat_sit' ? x - w/2 + w*.6 : x;
-    cs += '<g class="hot cat" data-c="'+c.id+'" tabindex="0" role="button" aria-label="Talk to '+esc(nameOf(c))+'">' + (s.y ? '' : '<ellipse cx="'+sx.toFixed(0)+'" cy="456" rx="'+(w*.28).toFixed(0)+'" ry="4" fill="rgba(0,0,0,.15)"/>') + atBottom(sp, x - w/2, by, CAT_SCALE) +
-      (s.zzz ? '<g class="zzz">'+img('zzz', x + w*.2, by - h - 40, .45)+'</g>' : '') + '</g>';
+    const sx = x - w/2 + w*(SPR[sp][3] || .5);
+    cs += '<g class="hot cat" data-c="'+c.id+'" tabindex="0" role="button" aria-label="Talk to '+esc(nameOf(c))+'">' + (s.y ? '' : '<ellipse cx="'+sx.toFixed(0)+'" cy="456" rx="'+(w*.24).toFixed(0)+'" ry="4" fill="rgba(0,0,0,.15)"/>') + atBottom(sp, x - w/2, by, CAT_SCALE) +
+      (s.zzz ? '<g class="zzz">'+img('zzz', x + w*.2, by - h - 40, .45)+'</g>' : '') + (hasQuest(c, L) ? questMark(x, by - h - 16) : '') + '</g>';
     c._anchor = [x + w*.12, by - h + 6];
+    if (metC(c)) markSeen(c, L);
   });
   $('char').innerHTML = cs;
   $('mailflag').innerHTML = pid === 'street' && mailWaiting().length ? '<g class="hot bob" id="mailEnv" tabindex="0" role="button" aria-label="you have mail">' + img('envelope', 34, 322, .42) + '</g>' : '';
   const sp = mem.spawn;
   $('btn').innerHTML = sp && sp[0] === pid ? '<g class="hot" id="lostButton" tabindex="0" role="button" aria-label="a button">'+buttonSvg(sp[1], sp[2], sp[3])+'</g>' : '';
+  const lt = lostToday();
+  if (lt && lt.place === pid && lt.layers.includes(L)) { const w = lt.w || LOST_W, k = w / SPR[lt.sprite][0];
+    $('btn').innerHTML += '<g class="hot bob" id="lostThing" tabindex="0" role="button" aria-label="something on the ground"><ellipse cx="'+lt.x+'" cy="468" rx="'+(w*.45).toFixed(0)+'" ry="3" fill="rgba(0,0,0,.15)"/>' + atBottom(lt.sprite, lt.x - w/2, 468, k) + '</g>'; }
   let w = '';
   if (wx === 'rain') for (let i = 0; i < 90; i++) { const rx = hash(i+900)*1040, ry = hash(i+950)*470; w += '<line x1="'+rx.toFixed(0)+'" y1="'+ry.toFixed(0)+'" x2="'+(rx-6).toFixed(0)+'" y2="'+(ry+18).toFixed(0)+'" style="animation-delay:-'+(hash(i)*0.7).toFixed(2)+'s"/>'; }
   if (wx === 'snow') for (let i = 0; i < 70; i++) w += '<circle cx="'+(hash(i+900)*1000).toFixed(0)+'" cy="'+(hash(i+950)*470).toFixed(0)+'" r="'+(hash(i+990)*2+1.5).toFixed(1)+'" style="animation-delay:-'+(hash(i)*6).toFixed(2)+'s"/>';
   $('wx').setAttribute('class', wx);
   $('wx').innerHTML = w + (wx === 'fog' ? '<rect y="210" width="1000" height="260" fill="url(#fog)"/>' : P.fog ? '<rect y="330" width="1000" height="140" fill="url(#fog)" opacity="'+(L === 'late' ? .35 : .7)+'"/>' : '');
   drawClock();
+  ambient(L, wx);
 }
 
 /* ---------- memory ---------- */
@@ -1078,24 +1783,44 @@ const mailWaiting = () => mem.mail.queue.filter(q => q.at <= mem.visits);
 if (gap > 18e5) newVisit();
 mem.last = t0;
 if (mem.day !== dayKey(now())) { mem.day = dayKey(now()); mem.talks = {}; }
+moodsCatchUp();
 save();
 
 const fp = c => mem.friend[c.id] || 0;
 const metC = c => fp(c) > 0 || mem.journal.includes('meet_' + c.id);
 function nameOf(c) { return c.secretName && fp(c) >= (c.revealAt || 6) ? c.secretName : c.name; }
 const levelOf = c => { const f = fp(c); return f<2?0:f<6?1:f<10?2:f<14?3:4; };
+
+/* ---------- only mention cats you've met ---------- */
+const NAMEKEYS = {lamp:/\bbram\b/i, keeper:/\bpim\b/i, mail:/\bmarlow\b/i, old:/\b(nan|ottie)\b/i, kit:/\bbean\b/i, noon:/\bnoon\b/i, nine:/\bhollis\b/i};
+function okText(t, self) {
+  if (typeof t !== 'string') return true;
+  for (const id in NAMEKEYS) { if (id === self) continue; const o = CHARS.find(x => x.id === id); if (o && !metC(o) && NAMEKEYS[id].test(t)) return false; }
+  return true;
+}
+const okPool = (arr, self) => (arr || []).filter(x => okText(x, self));
 const greeted = {}, recent = {};
+// today's street news, if this cat has something to say about it and hasn't said it yet today
+function newsLine(c, chance) {
+  const nw = newsToday(), nl = nw && okPool([nw.lines[c.id]].filter(Boolean), c.id);
+  mem.newsSaid = mem.newsSaid || {};
+  if (!nl || !nl.length || mem.newsSaid[c.id] === dayKey(now()) + daySalt || Math.random() >= chance) return null;
+  mem.newsSaid[c.id] = dayKey(now()) + daySalt; save(); noteJ('news'); return nl[0];
+}
 function chooseLine(c, L) {
-  if (!greeted[c.id]) { greeted[c.id] = 1; if (!fp(c)) { noteJ('meet_' + c.id); return c.greet.first; } if (longGone) return c.greet.longgone; return pick(c.greet.regular); }
-  const SPd = specialToday(), spl = SPd && SPECIAL_DAYS[SPd] && SPECIAL_DAYS[SPd].lines[c.id];
+  if (!greeted[c.id]) { greeted[c.id] = 1; if (!fp(c)) { noteJ('meet_' + c.id); return c.greet.first; } if (longGone) return c.greet.longgone; const nhl = nhLine(c, layerOf(hourNow()).id); if (nhl) return nhl; const nws = newsLine(c, .7); if (nws) return nws; const fl = feelingLine(c, .6); if (fl) return fl; return pick(okPool(c.greet.regular, c.id).length ? okPool(c.greet.regular, c.id) : c.greet.regular); }
+  { const nhl = nhLine(c, L); if (nhl && (nhStep() < 3 || Math.random() < .6)) return nhl; }
+  const SPd = specialToday(), spl = okPool(SPd && SPECIAL_DAYS[SPd] && SPECIAL_DAYS[SPd].lines[c.id], c.id);
   mem.spSaid = mem.spSaid || {};
-  if (spl && mem.spSaid[c.id] !== dayKey(now()) && Math.random() < .6) { mem.spSaid[c.id] = dayKey(now()); save(); return pick(spl); }
-  for (const r of c.rare || []) if ((!r.layer || r.layer === L) && Math.random() < r.chance) { noteJ('rare_' + c.id); return r.text; }
-  const onceOk = (c.once || []).filter(o => !mem.seen.includes(o.id) && fp(c) >= o.min && (!o.layer || o.layer === L));
+  if (spl.length && mem.spSaid[c.id] !== dayKey(now()) && Math.random() < .6) { mem.spSaid[c.id] = dayKey(now()); save(); return pick(spl); }
+  const nws = newsLine(c, .5); if (nws) return nws;
+  const fl2 = feelingLine(c, .35); if (fl2) return fl2;
+  for (const r of c.rare || []) if ((!r.layer || r.layer === L) && okText(r.text, c.id) && Math.random() < r.chance) { noteJ('rare_' + c.id); return r.text; }
+  const onceOk = (c.once || []).filter(o => !mem.seen.includes(o.id) && fp(c) >= o.min && (!o.layer || o.layer === L) && okText(o.text, c.id));
   if (onceOk.length && Math.random() < .3) { const o = onceOk[0]; mem.seen.push(o.id); save(); noteJ('once_' + c.id); return o.text; }
-  let pool = [...((c.talk || {})[L] || [])];
-  const w = (c.weather || {})[weather()]; if (w) pool.push(...w);
-  for (const f of c.friend || []) if (fp(c) >= f.min) pool.push(...f.lines);
+  let pool = okPool((c.talk || {})[L], c.id);
+  pool.push(...okPool((c.weather || {})[weather()], c.id));
+  for (const f of c.friend || []) if (fp(c) >= f.min) pool.push(...okPool(f.lines, c.id));
   if (!pool.length) pool = ['...'];
   const r = recent[c.id] = recent[c.id] || [];
   const fresh = pool.filter(x => !r.includes(x)), line = pick(fresh.length ? fresh : pool);
@@ -1105,25 +1830,81 @@ function chooseLine(c, L) {
 
 let typer;
 function say(who, text, hint, at) {
-  if (at) anchor = at;
+  if (!inScene) stopScene();
+  if (at) { anchor = at; panTo(at[0]); }
   clearInterval(typer);
   $('who').textContent = who; $('hint').textContent = hint || ''; $('choices').innerHTML = ''; $('chatbar').hidden = true; convo = null; $('hint').classList.remove('shoplink','gamelink');
   const el = $('line'); el.textContent = text; placeBubble(); el.textContent = '';
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = text; return; }
-  let i = 0;
-  typer = setInterval(() => { el.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typer); }, 24);
+  let i = 0; fullLine = text;
+  const vc = voiceFor(who);
+  typer = setInterval(() => { el.textContent = text.slice(0, ++i); if (/\w/.test(text[i - 1] || '')) blip(vc, i); if (i >= text.length) { clearInterval(typer); typer = null; } }, 24);
 }
+let fullLine = '';
+function finishLine() { if (typer) { clearInterval(typer); typer = null; } $('line').textContent = fullLine; }
+
+/* ---------- sound (all made in the browser) ---------- */
+const SFX = {ctx: null, out: null, noise: null, amb: {}, tickT: null, crT: null};
+const soundOn = () => mem.sound !== false;
+function ac() {   // the audio context, made on first use; null if sound is off or not supported
+  if (!soundOn()) return null;
+  if (!SFX.ctx) { try { SFX.ctx = new (window.AudioContext || window.webkitAudioContext)(); SFX.out = SFX.ctx.createGain(); SFX.out.gain.value = SOUND.master; SFX.out.connect(SFX.ctx.destination); } catch (e) { return null; } }
+  if (SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {});
+  return SFX.ctx;
+}
+function tone(freq, dur, wave, vol, delay, slideTo) {
+  const c = ac(); if (!c || c.state !== 'running') return;
+  const t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+  o.type = wave || 'sine'; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(SFX.out); o.start(t); o.stop(t + dur + .02);
+}
+function noiseBuf() { const c = ac(); if (!c) return null; if (!SFX.noise) { const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; SFX.noise = b; } return SFX.noise; }
+const sfx = {
+  plink:  () => { tone(1320, .18, 'sine', .09); tone(1980, .22, 'sine', .06, .07); },
+  found:  () => { tone(660, .2, 'triangle', .08); tone(990, .25, 'sine', .06, .09); },
+  bell:   () => { tone(880, .9, 'sine', .07); tone(1320, .7, 'sine', .03, .01); },
+  tink:   () => tone(2200, .12, 'sine', .06, 0, 1800),
+  noted:  () => { tone(523, .25, 'sine', .05); tone(784, .35, 'sine', .05, .12); },
+  coin:   () => { tone(1500, .08, 'square', .03); tone(2000, .15, 'square', .025, .06); },
+  moon:   () => { tone(1046, 1.4, 'sine', .05); tone(1568, 1.2, 'sine', .025, .25); }
+};
+function voiceFor(who) {
+  if (who === 'the moon cat') return SOUND.voices.moon;
+  const c = CHARS.find(x => x.name === who || nameOf(x) === who || x.secretName === who); return c ? SOUND.voices[c.id] : null;
+}
+function blip(v, i) { if (v && i % v.speed === 0) tone(v.pitch * (1 + (Math.random() - .5) * .08), .05, v.wave, SOUND.blipVol); }
+// background: wind by day, crickets at night, rain when it rains, a soft tick near the tower
+function ambient(L, wx) {
+  const c = ac();
+  const want = {wind: c && c.state === 'running' && (L === 'morning' || L === 'afternoon' || L === 'dusk' || wx === 'snow' || wx === 'fog'),
+                rain: c && c.state === 'running' && wx === 'rain'};
+  for (const k of ['wind', 'rain']) {
+    const has = SFX.amb[k];
+    if (want[k] && !has) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = noiseBuf(); s.loop = true; f.type = k === 'rain' ? 'highpass' : 'lowpass'; f.frequency.value = k === 'rain' ? 1200 : 500;
+      g.gain.value = 0; g.gain.linearRampToValueAtTime(k === 'rain' ? SOUND.rainVol : SOUND.windVol, c.currentTime + 2);
+      s.connect(f); f.connect(g); g.connect(SFX.out); s.start(); SFX.amb[k] = {s, g}; }
+    if (!want[k] && has) { try { has.g.gain.linearRampToValueAtTime(0, SFX.ctx.currentTime + 1); has.s.stop(SFX.ctx.currentTime + 1.1); } catch (e) {} delete SFX.amb[k]; }
+  }
+  clearInterval(SFX.crT); SFX.crT = null;
+  if (c && (L === 'night') && wx !== 'rain' && wx !== 'snow') SFX.crT = setInterval(() => { if (Math.random() < .5) for (let i = 0; i < 3; i++) tone(4200 + Math.random() * 300, .04, 'sine', SOUND.cricketVol, i * .07); }, 900);
+  clearInterval(SFX.tickT); SFX.tickT = null;
+  if (c && mem.place === 'street') { let n = 0; SFX.tickT = setInterval(() => { if (!document.hidden) tone(n++ % 2 ? 1900 : 1700, .03, 'square', SOUND.tickVol); }, 1000); }
+}
+function stopAllSound() { clearInterval(SFX.crT); clearInterval(SFX.tickT); for (const k in SFX.amb) { try { SFX.amb[k].s.stop(); } catch (e) {} } SFX.amb = {}; }
+function renderSoundBtn() { $('soundBtn').textContent = soundOn() ? '♪' : '♪̸'; $('soundBtn').setAttribute('aria-label', soundOn() ? 'sound is on (click to turn off)' : 'sound is off (click to turn on)'); $('soundBtn').classList.toggle('muted', !soundOn()); }
 
 /* ---------- buttons, shop, bag, gifts ---------- */
 function renderPurse() { $('purseN').textContent = mem.buttons; }
 function todaysStock() {
-  const keys = Object.keys(ITEMS).filter(k => !ITEMS[k].special), out = [];
+  const keys = Object.keys(ITEMS).filter(k => !ITEMS[k].special && !ITEMS[k].keep && !ITEMS[k].lost), out = [];
   let h = strHash(dayKey(now()) + 'bean');
   while (out.length < Math.min(STOCK_SIZE, keys.length)) { const k = keys[h % keys.length]; if (!out.includes(k)) out.push(k); h = (h * 1103515245 + 12345) >>> 0; }
   return out;
 }
 const beanAtShop = () => { const b = CHARS.find(c => c.id === 'kit'); if (!b) return false; const s = sched(b, layerOf(hourNow()).id); return s && s.here && placeOf(s) === 'street' && mem.place === 'street'; };
-function openPanel(title, sub) { $('ptitle').textContent = title; $('psub').textContent = sub || ''; $('pmsg').textContent = ''; $('panel').hidden = false; $('pclose').focus(); }
+function openPanel(title, sub) { $('pgrid').scrollTop = 0; $('ptitle').textContent = title; $('psub').textContent = sub || ''; $('pmsg').textContent = ''; $('panel').hidden = false; $('pclose').focus(); }
 function closePanel() { $('panel').hidden = true; }
 function openShop() {
   if (!beanAtShop()) { say('Crate', 'Bean isn\'t here. The shop is closed.', '', [440, 380]); return; }
@@ -1134,17 +1915,18 @@ function openShop() {
 function buy(k) {
   const it = ITEMS[k];
   if (mem.buttons < it.price) { $('pmsg').textContent = 'Bean: you need ' + (it.price - mem.buttons) + ' more button' + (it.price - mem.buttons === 1 ? '' : 's') + '. i don\'t do credit.'; return; }
-  mem.buttons -= it.price; mem.inv[k] = (mem.inv[k] || 0) + 1; save(); renderPurse();
+  mem.buttons -= it.price; mem.inv[k] = (mem.inv[k] || 0) + 1; save(); renderPurse(); sfx.coin();
   $('psub').textContent = 'you have ' + mem.buttons + ' button' + (mem.buttons === 1 ? '' : 's') + '. no refunds.';
   $('pmsg').textContent = 'Bean: SOLD. ' + it.name + ' is yours now. ' + pick(['pleasure doing business.','tell your friends.','it was my favorite one.','good choice. i think.']);
 }
 let bagTab = 'stuff';
-function tabs() { return '<div class="ptabs">' + [['stuff','my stuff'],['letters','letters (' + mem.mail.got.length + ')'],['journal','journal (' + mem.journal.length + '/' + JOURNAL.length + ')']].map(([k, l]) => '<button class="btn' + (k === bagTab ? ' on' : '') + '" data-tab="' + k + '">' + l + '</button>').join(' ') + '</div>'; }
+function tabs() { return '<div class="ptabs">' + [['stuff','my stuff'],['letters','letters (' + mem.mail.got.length + ')'],['cats','cats (' + CHARS.filter(metC).length + '/' + CHARS.length + ')'],['journal','journal (' + mem.journal.length + '/' + JOURNAL.length + ')']].map(([k, l]) => '<button class="btn' + (k === bagTab ? ' on' : '') + '" data-tab="' + k + '">' + l + '</button>').join(' ') + '</div>'; }
 function openBag(tab, sel) {
-  if (tab && !['stuff','letters','journal'].includes(tab)) { sel = tab; tab = 'stuff'; }
+  if (tab && !['stuff','letters','journal','cats'].includes(tab)) { sel = tab; tab = 'stuff'; }
   bagTab = tab || bagTab || 'stuff';
   if (bagTab === 'letters') return showLetters(sel);
   if (bagTab === 'journal') return showJournal();
+  if (bagTab === 'cats') return showCats(sel);
   const owned = Object.keys(mem.inv).filter(k => mem.inv[k] > 0 && ITEMS[k]);
   openPanel('my stuff', owned.length ? 'click something to look at it, or give it to someone nearby.' : 'nothing yet. Bean sells things at the crate in the afternoon.');
   if (!sel || !mem.inv[sel]) {
@@ -1166,12 +1948,36 @@ function showLetters(sel) {
     $('pgrid').innerHTML = tabs() + '<div class="letter"><img src="art/letter.png" alt="" class="lt-icon"><small>from ' + esc(L.from) + '</small><div class="lt-body">' + esc(L.text) + '</div><button class="btn" data-tab="letters">all letters</button></div>';
     return;
   }
-  $('pgrid').innerHTML = tabs() + '<ul class="lt-list">' + got.slice().reverse().map(id => { const L = LETTERS[id]; if (!L) return '';
+  $('pgrid').innerHTML = tabs() + (CHARS.some(metC) ? '<p><button class="btn" data-write="1">✎ write a letter</button></p>' : '') + '<ul class="lt-list">' + got.slice().reverse().map(id => { const L = LETTERS[id]; if (!L) return '';
     return '<li><button class="wbtn" data-letter="' + id + '"><img src="art/envelope.png" alt="" style="height:20px;vertical-align:middle"> ' + (mem.mail.read.includes(id) ? '' : '<b>new · </b>') + 'from ' + esc(L.from) + ' <i>' + esc(L.text.split('\n')[0].slice(0, 40)) + '…</i></button></li>'; }).join('') + '</ul>';
 }
+/* ---------- the cat list ---------- */
+const TIMES = [['morning','morning'],['afternoon','afternoon'],['dusk','dusk'],['night','night'],['late','small hours']];
+function markSeen(c, L) { mem.seenAt = mem.seenAt || {}; const a = mem.seenAt[c.id] = mem.seenAt[c.id] || []; if (!a.includes(L)) { a.push(L); save(); } }
+function showCats(sel) {
+  const met = CHARS.filter(metC), c = sel && byId(sel);
+  if (!c || !metC(c)) {
+    openPanel('cats', met.length ? 'everyone you\'ve met. click someone to see what you know about them.' : 'you haven\'t met anyone yet.');
+    $('pgrid').innerHTML = tabs() + met.map(x => { const lv = levelOf(x);
+      return '<button class="card" data-cat="' + x.id + '"><img src="art/' + x.icon + '.png" alt=""><b>' + esc(nameOf(x)) + '</b><span>' + '♥'.repeat(lv+1) + '♡'.repeat(4-lv) + '</span></button>'; }).join('') +
+      (CHARS.length > met.length ? '<p><i>and ' + (CHARS.length - met.length) + ' you haven\'t met yet.</i></p>' : '');
+    return;
+  }
+  const lv = levelOf(c), seen = (mem.seenAt || {})[c.id] || [], learned = (mem.learned || {})[c.id] || {};
+  openPanel(nameOf(c), c.levels[lv] + '  ' + '♥'.repeat(lv+1) + '♡'.repeat(4-lv));
+  const where = TIMES.map(([L, label]) => { const s = c.schedule[L] || {};
+    const txt = !seen.includes(L) ? '?' : s.here ? s.where + (placeOf(s) !== 'street' ? ' (' + PLACES[placeOf(s)].name + ')' : '') : 'not out';
+    return '<li><b>' + label + ':</b> ' + esc(txt) + '</li>'; }).join('');
+  const told = Object.values(learned);
+  $('pgrid').innerHTML = tabs() + '<div class="catpage"><img src="art/' + c.icon + '.png" alt="" class="cp-img"><div>' +
+    '<p><b>where to find them</b></p><ul class="cp-list">' + where + '</ul>' +
+    '<p><b>what they\'ve told you</b></p>' + (told.length ? '<ul class="cp-list">' + told.map(t => '<li><i>' + esc(t.ask) + '</i><br>' + esc(t.ans) + '</li>').join('') + '</ul>' : '<p><i>nothing yet. ask them things.</i></p>') +
+    '<p><button class="btn" data-tab="cats">all cats</button></p></div></div>';
+}
+
 function showJournal() {
   openPanel('journal', 'things you\'ve noticed around here. ' + mem.journal.length + ' of ' + JOURNAL.length + '.');
-  $('pgrid').innerHTML = tabs() + '<ul class="jr">' + JOURNAL.map(j => mem.journal.includes(j.id) ? '<li class="got">✓ ' + esc(j.text) + '</li>' : '<li>? <i>' + esc(j.hint) + '</i></li>').join('') + '</ul>';
+  $('pgrid').innerHTML = tabs() + '<ul class="jr">' + JOURNAL.map(j => mem.journal.includes(j.id) ? '<li class="got">✓ ' + esc(j.text) + '</li>' : j.story && j.ch > ((mem.story || {})[j.story] || {ch: 0}).ch ? '<li>? <i>(part of a story you haven\'t gotten to yet)</i></li>' : '<li>? <i>' + esc(j.hint) + '</i></li>').join('') + '</ul>';
 }
 function give(cid, k) {
   const c = CHARS.find(x => x.id === cid), L = layerOf(hourNow()).id;
@@ -1185,20 +1991,46 @@ function give(cid, k) {
     else { noteJ('carry_2'); queueLetter('both', 1); closePanel(); say(nameOf(c), NOTES.toNoon, '', c._anchor); }
     checkFriendLetters(c); save(); showProfile(c); return;
   }
+  if (item && item.lost) {
+    closePanel();
+    if (item.to !== cid) { const o = byId(item.to); say(nameOf(c), LOST_WRONG.replace('{owner}', o && fp(o) ? nameOf(o) : 'someone'), '', c._anchor); return; }
+    const l = LOST.find(x => x.id === k); mem.inv[k]--; mem.friend[c.id] = fp(c) + 3; bumpMood(c.id, 1); mem.buttons += 1; renderPurse();
+    noteJ('lost_back'); checkFriendLetters(c); save();
+    say(nameOf(c), l ? l.back : 'thank you.', '(+1 button)', c._anchor); showProfile(c); return;
+  }
+  if (item && item.keep && item.from === cid) { closePanel(); say(nameOf(c), GIFT_BACK, '', c._anchor); return; }
   mem.inv[k]--; const lk = c.likes || {};
   checkFavors('bring', cid, k);
   const kind = (lk.love || []).includes(k) ? 'love' : (lk.like || []).includes(k) ? 'like' : 'meh';
-  mem.friend[c.id] = fp(c) + (kind === 'love' ? 4 : kind === 'like' ? 2 : 1);
+  mem.friend[c.id] = fp(c) + (kind === 'love' ? 4 : kind === 'like' ? 2 : 1); bumpMood(c.id, kind === 'love' ? 2 : kind === 'like' ? 1 : 0);
   if (kind === 'love') { queueLetter(c.id + '_thanks', 1); noteJ('love_' + c.id); }
   checkFriendLetters(c); save();
   closePanel();
   say(nameOf(c), (c.gift || {})[kind] || 'thank you.', kind === 'love' ? '(they love it)' : '', c._anchor);
   showProfile(c);
 }
+/* ---------- what's different today: street news and lost things ---------- */
+let daySalt = '';   // testing: changes the day's random picks
+const dayRoll = tag => strHash(dayKey(now()) + daySalt + tag);
+function newsToday() { const h = dayRoll('news'); return (h % 100) < NEWS_CHANCE * 100 ? NEWS[(h >>> 7) % NEWS.length] : null; }
+function lostToday() {
+  const h = dayRoll('lost'); if ((h % 100) >= LOST_CHANCE * 100) return null;
+  const l = LOST[(h >>> 7) % LOST.length];
+  mem.lost = mem.lost || {};
+  if (mem.lost[l.id] === dayKey(now()) + daySalt || mem.inv[l.id] > 0) return null;   // already picked up
+  return l;
+}
+function pickLost() {
+  const l = lostToday(); if (!l) return;
+  mem.lost[l.id] = dayKey(now()) + daySalt; mem.inv[l.id] = (mem.inv[l.id] || 0) + 1; save(); sfx.found();
+  say('you found something', l.found, '(it\'s in my stuff. someone must be missing it.)', [l.x, 430]);
+  render(false, true);
+}
+
 function collectButton() {
   const sp = mem.spawn; if (!sp) return;
   if (sp[3] === 'button_small') noteJ('small_button');
-  mem.buttons++; mem.spawn = null; save(); renderPurse();
+  mem.buttons++; mem.spawn = null; save(); renderPurse(); sfx.plink();
   say('you found a button!', pick(['It was stuck in a crack.','It was just lying there, like it was waiting.','It\'s a little warm.','Somebody will miss this. Probably Bean.']), 'buttons: ' + mem.buttons, [sp[1], sp[2] - 12]);
   render(false, true);
 }
@@ -1209,75 +2041,83 @@ let toastT;
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
 function noteJ(id) {
   if (!JOURNAL.some(j => j.id === id) || mem.journal.includes(id)) return;
-  mem.journal.push(id); save();
+  mem.journal.push(id); save(); sfx.noted();
   toast('you noticed something · journal ' + mem.journal.length + '/' + JOURNAL.length);
 }
 function checkFriendLetters(c) { if (fp(c) >= 6) queueLetter(c.id + '_f1', 1); if (fp(c) >= 14) queueLetter(c.id + '_f2', 1); if (c.secretName && fp(c) >= (c.revealAt || 6)) noteJ('name_' + c.id); }
 function collectMail() {
   const w = mailWaiting(); if (!w.length) return false;
   w.forEach(q => { mem.mail.got.push(q.id); if (q.id.startsWith('nine') && /^nine\d$/.test(q.id)) noteJ('letter_nine'); });
-  mem.mail.queue = mem.mail.queue.filter(q => !w.includes(q)); save();
+  mem.mail.queue = mem.mail.queue.filter(q => !w.includes(q)); save(); sfx.bell();
   openBag('letters', w[w.length - 1].id); render(false, true);
   return true;
 }
 
 
 /* ---------- favors ---------- */
+// a favor day runs until the small hours end (5am), so "check it at 3am" favors still count that night.
+// (with the tester's fake hours, 2-5am counts as the night after today.)
+const favDay = () => fakeHour >= 0 ? dayKey(now()) : dayKey(new Date(now().getTime() - 5 * 36e5));
 function todaysFavors() {
-  const day = dayKey(now()); mem.fav = mem.fav || {};
+  const day = favDay(); mem.fav = mem.fav || {};
   if (mem.fav.day !== day) {
     let h = strHash(day + 'favors'); const ids = [];
     while (ids.length < Math.min(FAVORS_PER_DAY, FAVORS.length)) { const f = FAVORS[h % FAVORS.length]; if (!ids.includes(f.id) && !ids.some(x => FAVORS.find(y => y.id === x).from === f.from)) ids.push(f.id); h = (h * 1103515245 + 12345) >>> 0; }
-    mem.fav = {day, ids, done:[], thanks:[]};
-    ids.forEach(id => { const f = FAVORS.find(x => x.id === id); if (f.type === 'deliver') mem.inv[f.item] = (mem.inv[f.item] || 0) + 1; });
+    mem.fav = {day, ids, done:[], thanks:[], given:[], accepted:[], declined:[]};
     save();
   }
+  mem.fav.accepted = mem.fav.accepted || []; mem.fav.declined = mem.fav.declined || [];
   return mem.fav.ids.map(id => FAVORS.find(f => f.id === id)).filter(Boolean);
 }
 function favorDone(f) {
   if (mem.fav.done.includes(f.id)) return;
   mem.fav.done.push(f.id); mem.fav.thanks.push(f.id);
-  mem.buttons += f.reward; const c = byId(f.from); if (c) mem.friend[c.id] = fp(c) + 2;
-  save(); renderPurse(); renderFavors(); noteJ('favor_first');
+  mem.buttons += f.reward; const c = byId(f.from); if (c) { mem.friend[c.id] = fp(c) + 2; bumpMood(c.id, 1); }
+  save(); renderPurse(); renderFavors(); sfx.bell(); noteJ('favor_first');
   toast('favor done for ' + (c ? nameOf(c) : 'someone') + ' · +' + f.reward + ' buttons');
   if (c) checkFriendLetters(c);
 }
 function checkFavors(kind, a, b) {
   const L = layerOf(hourNow()).id;
   todaysFavors().forEach(f => {
-    if (mem.fav.done.includes(f.id) || f.type !== kind) return;
+    if (mem.fav.done.includes(f.id) || f.type !== kind || !mem.fav.accepted.includes(f.id)) return;
     if (kind === 'look' && f.thing === a && (f.when === 'any' || f.when === L)) favorDone(f);
     if (kind === 'talk' && f.to === a) favorDone(f);
     if (kind === 'bring' && f.from === a && f.item === b) favorDone(f);
     if (kind === 'deliver' && f.to === a && f.item === b) favorDone(f);
   });
 }
+const favVisible = f => { const a = byId(f.from), b = f.to && byId(f.to); return a && metC(a) && (!b || metC(b)); };
 function renderFavors() {
-  const fs = todaysFavors();
+  const fs = todaysFavors().filter(f => mem.fav.accepted.includes(f.id));
+  if (!fs.length) { $('favList').innerHTML = '<li><i>nobody\'s asked you for anything yet. talk to the cats.</i></li>'; return; }
   $('favList').innerHTML = fs.map(f => { const c = byId(f.from), done = mem.fav.done.includes(f.id);
     return '<li class="' + (done ? 'fdone' : '') + '"><img src="art/' + c.icon + '.png" alt="" style="height:30px;vertical-align:middle"> <b>' + esc(nameOf(c)) + ':</b> ' + esc(f.ask) + (done ? ' <span class="fd">✓ done</span>' : ' <i>(+' + f.reward + ' buttons)</i>') + '</li>'; }).join('');
 }
-
-/* ---------- lighting the lamps ---------- */
-function startLampGame() {
-  if (mem.lampDay === dayKey(now())) { say(nameOf(byId('lamp')), LAMP_GAME.already, '', byId('lamp')._anchor); return; }
-  const n = lampPos.length; if (!n) return;
-  game = {lit: Array(n).fill(0), mine: 0, pos: lampPos.slice(), timers: []};
-  say(nameOf(byId('lamp')), LAMP_GAME.start, '(click the lamps before they light themselves)', byId('lamp')._anchor);
-  for (let i = 0; i < n; i++) game.timers.push(setTimeout(() => lightLamp(i, false), 1400 + Math.random() * 3600 + i * 350));
-  render(false, true);
+// a favor this cat hasn't asked you about yet today (or one you turned down, if askAgain)
+function favorToAsk(c, askAgain) {
+  return todaysFavors().find(f => f.from === c.id && favVisible(f) && !mem.fav.accepted.includes(f.id) && !mem.fav.done.includes(f.id) &&
+    (askAgain ? mem.fav.declined.includes(f.id) : !mem.fav.declined.includes(f.id)));
 }
-function lightLamp(i, byYou) {
-  if (!game || game.lit[i]) return;
-  game.lit[i] = byYou ? 2 : 1; if (byYou) { game.mine++; toast('lit one! ' + game.mine); }
-  render(false, true);
-  if (game.lit.every(x => x)) {
-    const mine = game.mine, n = game.lit.length; game.timers.forEach(clearTimeout); game = null;
-    mem.lampDay = dayKey(now()); mem.buttons += mine; const c = byId('lamp'); mem.friend.lamp = fp(c) + (mine ? 2 : 1);
-    if (mine === n) noteJ('lamps_all');
-    save(); renderPurse(); render(false, true);
-    setTimeout(() => say(nameOf(c), mine === n ? LAMP_GAME.all : mine ? LAMP_GAME.some : LAMP_GAME.none, mine ? '+' + mine + ' button' + (mine === 1 ? '' : 's') : '', c._anchor), 400);
+function askFavor(c, f) {
+  say(nameOf(c), f.ask, '(+' + f.reward + ' buttons if you do it)', c._anchor);
+  convo = {c, asked: [], n: 0, mode: 'favor'};
+  chatButtons(c, [{k:'f:yes:' + f.id, label:'sure!'}, {k:'f:no:' + f.id, label:'not today'}]);
+  showProfile(c);
+}
+function answerFavor(c, yes, id) {
+  const f = FAVORS.find(x => x.id === id); if (!f) return;
+  if (yes) {
+    if (!mem.fav.accepted.includes(id)) mem.fav.accepted.push(id);
+    mem.fav.declined = mem.fav.declined.filter(x => x !== id);
+    let hint = '(it\'s on your favors list)';
+    if (f.type === 'deliver' && !mem.fav.given.includes(id)) { mem.fav.given.push(id); mem.inv[f.item] = (mem.inv[f.item] || 0) + 1; hint = '(they handed you ' + ITEMS[f.item].name + '. it\'s on your favors list.)'; }
+    save(); renderFavors(); say(nameOf(c), FAVOR_YES[c.id] || 'thank you.', hint, c._anchor);
+  } else {
+    if (!mem.fav.declined.includes(id)) mem.fav.declined.push(id);
+    save(); say(nameOf(c), FAVOR_NO[c.id] || 'that\'s alright.', '', c._anchor);
   }
+  convo = {c, asked: [], n: 0}; showChoices(c); render(false, true);
 }
 
 
@@ -1288,41 +2128,158 @@ function topicAnswer(c, t, L) {
   if (t.special === 'mail') return mailWaiting().length ? 'the flag\'s up. go look. ...i put it in myself. it\'s a nice one.' : 'not today. maybe tomorrow. there\'s always tomorrow.';
   if (t.special === 'shop') { if (beanAtShop()) { openShop(); return null; } return 'come to the crate in the afternoon!! it\'s always a good day to buy a rock.'; }
   if (t.special === 'buttons') return 'i have ' + (12 + strHash(day) % 30) + ' buttons. that\'s a lot. i think. you have ' + mem.buttons + '. that\'s also a lot.';
-  if (t.special === 'lampgame') { if (!game && mem.lampDay !== day && mem.place === 'street') { startLampGame(); return null; } return LAMP_GAME.already; }
+  if (t.special === 'lampgame') { if (!game && mem.place === 'street') { explainLampGame(); return null; } return LAMP_GAME.already; }
   if (t.special === 'name') return c.secretName && fp(c) >= (c.revealAt || 6) ? c.secretName.toLowerCase() + '. for now.' : 'someone who stands here.';
   const a = t.answer;
-  if (Array.isArray(a)) return pick(a);
+  if (Array.isArray(a)) return pick(okPool(a, c.id).length ? okPool(a, c.id) : a);
   if (a && typeof a === 'object') return a[L] || a.any || '...';
   return a;
+}
+function chatButtons(c, opts) {
+  $('choices').innerHTML = opts.map(o => '<button class="paper wide choice" data-k="' + o.k + '">' + esc(o.label) + '</button>').join('');
+  $('chatWho').textContent = 'say to ' + nameOf(c) + ':'; $('chatbar').hidden = false;
 }
 function showChoices(c) {
   const ch = CHAT[c.id]; if (!ch) return;
   const L = layerOf(hourNow()).id;
-  if (!convo || convo.c !== c) convo = {c, asked: []};
-  const ok = ch.topics.filter(t => !convo.asked.includes(t.id) && (!t.min || fp(c) >= t.min) && (!t.layer || t.layer === L) && (!t.needMet || metC(byId(t.needMet))));
+  if (!convo || convo.c !== c) convo = {c, asked: [], n: 0};
+  if (convo.mode === 'lamp') return;
+  const pinv = Object.keys(mem.inv).some(k => mem.inv[k] > 0 && ITEMS[k]);
+  if (convo.idle || convo.n >= 3) {
+    const extra = c.id === 'lamp' && L === 'dusk' && mem.place === 'street' && !game ? [{k:'t:help', label:'can i help?'}] : [];
+    { const so = storyAskFor(c, L); if (so && !convo.asked.includes(so.k)) extra.unshift(so); const no = nhOption(c, L); if (no && !convo.asked.includes(no.k)) extra.unshift(no); }
+    chatButtons(c, extra.concat(pinv ? [{k:'give', label:'(give something)'}] : []).concat({k:'bye', label:'bye!'})); return; }
+  const ansOk = t => t.special || (typeof t.answer === 'string' ? okText(t.answer, c.id) : Array.isArray(t.answer) ? t.answer.some(a => okText(a, c.id)) : Object.values(t.answer || {}).every(a => okText(a, c.id)));
+  const ok = ch.topics.filter(t => !convo.asked.includes(t.id) && (!t.min || fp(c) >= t.min) && (!t.layer || t.layer === L) && (!t.needMet || metC(byId(t.needMet))) && ansOk(t));
   const opts = ok.sort(() => Math.random() - .5).slice(0, 2).map(t => ({k:'t:' + t.id, label:t.ask}));
   const others = CHARS.filter(o => o !== c && metC(o) && !convo.asked.includes('o:' + o.id));
   if (others.length) { const o = pick(others); opts.push({k:'o:' + o.id, label:'what do you think of ' + nameOf(o) + '?'}); }
-  if (Object.keys(mem.inv).some(k => mem.inv[k] > 0 && ITEMS[k])) opts.push({k:'give', label:'(give something)'});
+  const po = !convo.asked.some(a => a.startsWith('p:')) && pairOption(c); if (po) opts.push(po);
+  const to = !convo.asked.includes('tz') && teaseOption(c); if (to) opts.push(to);
+  if (favorToAsk(c, true)) opts.push({k:'f:ask', label:'need anything after all?'});
+  { const no = !convo.asked.includes('nh:want') && !convo.asked.includes('nh:slow') && nhOption(c, L); if (no) opts.unshift(no); }
+  { const so = storyAskFor(c, L); if (so && !convo.asked.includes(so.k)) opts.unshift(so); }
+  if (pinv) opts.push({k:'give', label:'(give something)'});
   opts.push({k:'bye', label:'bye!'});
-  $('choices').innerHTML = opts.map(o => '<button class="paper wide choice" data-k="' + o.k + '">' + esc(o.label) + '</button>').join('');
-  $('chatWho').textContent = 'say to ' + nameOf(c) + ':'; $('chatbar').hidden = false;
+  chatButtons(c, opts);
 }
 function choose(k) {
   const cv = convo; if (!cv) return;
   const c = cv.c, L = layerOf(hourNow()).id, ch = CHAT[c.id], day = dayKey(now());
-  if (k === 'bye') { say(nameOf(c), ch.bye || 'bye.', '', c._anchor); return; }
+  if (k === 'lg:go' || k === 'lg:again') { startLampGame(); return; }
+  if (k === 'lg:no') { say(nameOf(c), 'fine. they\'ll light themselves. they always do.', '', c._anchor); return; }
+  mem.chat = mem.chat || {};
+  if (k === 'bye') { if (!cv.idle && cv.mode !== 'lamp') { mem.chat[c.id] = day + ':' + L; save(); } say(nameOf(c), ch.bye || 'bye.', '', c._anchor); render(false, true); return; }
   if (k === 'give') { openBag('stuff'); return; }
+  if (k.startsWith('f:')) { const [, yn, id] = k.split(':'); if (yn === 'ask') { const f = favorToAsk(c, true); if (f) askFavor(c, f); return; } answerFavor(c, yn === 'yes', id); return; }
   let ans, key = k;
-  if (k.startsWith('o:')) { const o = byId(k.slice(2)); ans = (ch.opinions || {})[o.id] || ch.opinionDefault; }
-  else { const t = ch.topics.find(x => 't:' + x.id === k); if (!t) return; ans = topicAnswer(c, t, L); }
+  if (k.startsWith('nh:')) { ans = nhChoose(c, k); if (ans === null) { convo = {c, asked: cv.asked.concat(k), n: cv.n + 1}; showChoices(c); return; } }
+  else if (k.startsWith('p:')) { const [, pid, act] = k.split(':'); ans = doPair(c, pid, act); }
+  else if (k === 'tz') { ans = doTease(c); }
+  else if (k.startsWith('st:')) { const sid = k.slice(3), stp = storyStep(sid); if (!stp) return; ans = stp.answer; storyDone(sid); }
+  else if (k.startsWith('o:')) { const o = byId(k.slice(2)), pp = pairWith(c, o), st = pp ? stageOf(pp) : 'normal';
+    ans = st !== 'normal' && pp.opinions[c.id][st] ? pp.opinions[c.id][st] : (ch.opinions || {})[o.id] || ch.opinionDefault;
+    if (nhStep() === 3 && ((c.id === 'noon' && o.id === 'nine') || (c.id === 'nine' && o.id === 'noon'))) ans = NH.after[c.id].opinion; }
+  else { const t = ch.topics.find(x => 't:' + x.id === k); if (!t) return; ans = topicAnswer(c, t, L);
+    if (ans && !t.special) { mem.learned = mem.learned || {}; (mem.learned[c.id] = mem.learned[c.id] || {})[t.id] = {ask: t.ask, ans}; storyTopic(c, t.id); } }
   const asked = cv.asked.concat(k.replace(/^t:/, ''));
   if (ans === null) return;
   mem.topicDay = mem.topicDay || {};
-  if (mem.topicDay[c.id + key] !== day) { mem.topicDay[c.id + key] = day; mem.friend[c.id] = fp(c) + 1; checkFriendLetters(c); save(); }
-  say(nameOf(c), ans, '', c._anchor);
-  convo = {c, asked};
+  if (mem.topicDay[c.id + key] !== day) { mem.topicDay[c.id + key] = day; mem.friend[c.id] = fp(c) + 1; checkFriendLetters(c); }
+  mem.chat[c.id] = day + ':' + L; save();
+  say(nameOf(c), ans, cv.n + 1 >= 3 ? '(they look like they have things to do)' : '', c._anchor);
+  convo = {c, asked, n: cv.n + 1};
   showChoices(c); showProfile(c);
+}
+
+/* ---------- lighting the lamps ---------- */
+// game.st[i]: 'on' (lit), 'dark' (out, click it!), 'warn' (about to light itself)
+function explainLampGame() {
+  const c = byId('lamp');
+  say(nameOf(c), LAMP_GAME.explain, '', c._anchor);
+  convo = {c, asked: [], n: 0, mode: 'lamp'};
+  chatButtons(c, [{k:'lg:go', label:'ready!'}, {k:'lg:no', label:'not now'}]);
+}
+function countdown(n, done) {
+  const el = $('countdown'); el.hidden = false; el.textContent = n > 0 ? n : 'go!';
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  if (n > 0) game.timers.push(setTimeout(() => countdown(n - 1, done), 750)); else game.timers.push(setTimeout(() => { el.hidden = true; done(); }, 600));
+}
+function startLampGame() {
+  stopGame();
+  const c = byId('lamp'), n = lampPos.length; if (!n) return;
+  game = {st: Array(n).fill('on'), mine: 0, total: 0, pos: lampPos.slice(), timers: [], running: false, last: -1, first: mem.lampDay !== dayKey(now())};
+  say(nameOf(c), LAMP_GAME.start, '', c._anchor);
+  updateLamps();
+  countdown(3, () => { game.running = true; game.end = Date.now() + LAMP_GAME.round * 1000; nextOut(); game.timers.push(setTimeout(endLampGame, LAMP_GAME.round * 1000)); tickTimer(); });
+}
+function tickTimer() { if (!game || !game.running) { $('lgtimer').hidden = true; return; } const s = Math.max(0, Math.ceil((game.end - Date.now()) / 1000)); $('lgtimer').hidden = false; $('lgtimer').textContent = 'lit first: ' + game.mine + ' · ' + s + 's'; game.timers.push(setTimeout(tickTimer, 250)); }
+function nextOut() {
+  if (!game || !game.running) return;
+  const lit = game.st.map((s, i) => s === 'on' ? i : -1).filter(i => i >= 0 && i !== game.last);
+  if (lit.length) {
+    const i = pick(lit); game.last = i; game.st[i] = 'dark'; game.total++; updateLamps();
+    const left = (game.end - Date.now()) / 1000, speed = left < 10 ? .7 : 1;
+    game.timers.push(setTimeout(() => { if (game && game.st[i] === 'dark') { game.st[i] = 'warn'; updateLamps(); } }, 1500 * speed));
+    game.timers.push(setTimeout(() => { if (game && game.st[i] !== 'on') { game.st[i] = 'on'; updateLamps(); } }, 2700 * speed));
+  }
+  const left = (game.end - Date.now()) / 1000;
+  game.timers.push(setTimeout(nextOut, (left < 10 ? 700 : 1100) + Math.random() * 700));
+}
+function lightLamp(i) {
+  if (!game || !game.running || game.st[i] === 'on') return;
+  game.st[i] = 'on'; game.mine++; updateLamps(); sfx.tink();
+  const p = game.pos[i], sp = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  sp.setAttribute('cx', p[0]); sp.setAttribute('cy', p[1]); sp.setAttribute('r', 10); sp.setAttribute('class', 'spark');
+  $('lampfx').appendChild(sp); setTimeout(() => sp.remove(), 600);
+}
+function endLampGame() {
+  if (!game) return;
+  const c = byId('lamp'), mine = game.mine, total = Math.max(1, game.total), first = game.first;
+  game.timers.forEach(clearTimeout); game = null; $('lgtimer').hidden = true; updateLamps();
+  const r = mine / total, reward = !first ? 0 : r >= .8 ? 5 : r >= .5 ? 3 : mine > 0 ? 1 : 0;
+  if (first) { mem.lampDay = dayKey(now()); mem.buttons += reward; mem.friend.lamp = fp(c) + 2; }
+  if (r >= .9 && total >= 6) noteJ('lamps_all');
+  save(); renderPurse();
+  say(nameOf(c), r >= .8 ? LAMP_GAME.all : mine ? LAMP_GAME.some : LAMP_GAME.none, 'you lit ' + mine + ' of ' + total + ' first' + (reward ? ' · +' + reward + ' buttons' : first ? '' : ' · (buttons only for the first round each day)'), c._anchor);
+  convo = {c, asked: [], n: 0, mode: 'lamp'};
+  chatButtons(c, [{k:'lg:again', label:'again!'}, {k:'bye', label:'done'}]);
+  render(false, true);
+}
+function updateLamps() {
+  const L = layerOf(hourNow()).id, P = PLACES[mem.place], SP = specialToday();
+  const lampsOn = L === 'dusk' || L === 'night' || L === 'late';
+  document.querySelectorAll('.lg').forEach(g => { const i = +g.dataset.i;
+    const on = game ? game.st[i] !== 'dark' : lampsOn && !(L === 'late' && SP !== 'longnight' && i === P.brokenLamp);
+    g.setAttribute('opacity', on ? 1 : 0); g.classList.toggle('flick', !!(game && game.st[i] === 'warn')); });
+  if (game) document.querySelectorAll('.lit').forEach(r => { if (r.dataset.lamp === undefined) return; const s = game.st[+r.dataset.lamp];
+    r.setAttribute('opacity', s === 'dark' ? 0 : .92); r.classList.toggle('flick', s === 'warn'); });
+  $('lamphits').innerHTML = game && mem.place === 'street' ? game.pos.map((p, i) => game.st[i] === 'on' ? '' :
+    '<g class="hot lh' + (game.st[i] === 'warn' ? ' warn' : '') + '" data-i="' + i + '"><circle cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="36" fill="transparent"/><circle class="ring" cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="20"/></g>').join('') : '';
+}
+
+/* ---------- first visit ---------- */
+function showIntro(i) {
+  openPanel('welcome to mewcorner', '');
+  $('pgrid').innerHTML = '<div class="letter"><div class="lt-body">' + esc(INTRO[i]) + '</div>' +
+    (i < INTRO.length - 1 ? '<button class="btn" data-intro="' + (i + 1) + '">next</button>' : '<button class="btn" data-intro="done">got it</button>') +
+    ' <small>' + (i + 1) + ' / ' + INTRO.length + '</small></div>';
+}
+
+
+/* ---------- the moon cat ---------- */
+function talkMoon() {
+  mem.moon = mem.moon || {tries: 0, said: 0};
+  const SP = specialToday(), chance = SP === 'fullmoon' ? MOON.fullMoonChance : MOON.chance;
+  mem.moon.tries++;
+  const answers = Math.random() < chance || mem.moon.tries >= MOON.pity;
+  if (!answers) { save(); say('the moon cat', pick(MOON.ignore), '', moonAt); return; }
+  mem.moon.tries = 0;
+  const lines = MOON.lines.filter(l => okText(l, ''));
+  let line;
+  if (mem.moon.said < lines.length) { line = lines[mem.moon.said]; mem.moon.said++; } else line = pick(MOON.after);
+  save(); sfx.moon(); noteJ('moon_cat');
+  say('the moon cat', line, '', moonAt);
 }
 
 /* ---------- the board notes ---------- */
@@ -1380,17 +2337,226 @@ function render(first, quiet) {
   const here = CHARS.filter(c => { const s = sched(c, L); return s && s.here && placeOf(s) === mem.place; });
   const out = CHARS.filter(c => (sched(c, L) || {}).here);
   const metOut = out.filter(metC), metAll = CHARS.filter(metC);
+  metAll.filter(c => !out.includes(c)).forEach(c => markSeen(c, L));   // away right now: you know they're not out at this time
   const pickP = selected && metC(selected) ? selected : (here.filter(metC)[0] || metOut[0] || metAll[0]);
   if (pickP) { $('profNote').hidden = false; showProfile(pickP); } else { $('profNote').hidden = true; }
   if (quiet) return;
+  setTimeout(maybeScene, 0);
   const pn = PLACES[mem.place].name;
-  if (here.length) say(pn, here.length === 1 ? here[0].name + ' is here.' : here.map(c => nameOf(c)).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' are here.', '(click someone to talk)', here[0]._anchor);
+  if (here.length) {
+    const known = here.filter(metC).map(nameOf), unknown = here.length - known.length;
+    const parts = known.concat(unknown ? [unknown === 1 ? 'someone you haven\'t met' : unknown + ' cats you haven\'t met'] : []);
+    const list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1];
+    say(pn, list + (here.length === 1 ? ' is here.' : ' are here.'), '(click someone to talk)', here[0]._anchor);
+  }
   else say(pn, 'nobody is here right now.', out.length ? '(someone is out somewhere else)' : '(try another time of day)', [500, 300]);
 }
-function stopGame() { if (game) { game.timers.forEach(clearTimeout); game = null; } }
-function goTo(pid) { if (!PLACES[pid] || pid === mem.place) return; stopGame(); mem.place = pid; save(); closePanel(); render(false);
+function stopGame() { if (game) { game.timers.forEach(clearTimeout); game = null; } $('countdown').hidden = true; $('lgtimer').hidden = true; }
+function goTo(pid) { if (!PLACES[pid] || pid === mem.place) return; stopGame(); mem.place = pid; save(); closePanel(); render(false); panTo(anchor[0], true);
   if (pid === 'street' && mailWaiting().length) setTimeout(() => toast('the mailbox flag is up'), 900); }
 
+/* ---------- moods, and how Bram and Pim feel about each other ---------- */
+function moodsCatchUp() {
+  // run once per real day: moods drift toward 0, the pair drifts a little at random (never into a fallout)
+  mem.mood = mem.mood || {};
+  const today = dayKey(now());
+  if (mem.moodDay === today) return;
+  const days = mem.moodT ? Math.max(1, Math.round((Date.now() - mem.moodT) / 864e5)) : 1;
+  for (const k in mem.mood) { const m = mem.mood[k]; mem.mood[k] = m > 0 ? Math.max(0, m - days) : Math.min(0, m + days); }
+  if (mem.moodDay) PAIRS.forEach(p => { const r = relOf(p); if (r.broken) return;
+    const h = strHash(today + p.id) % 5;
+    let step = h < 2 ? -1 : h > 2 ? 1 : 0;
+    if (step < 0 && r.rel + step < p.randomMin) step = 0;   // drift alone never sours them past randomMin
+    if (step > 0 && r.rel + step > p.randomMax) step = 0;
+    r.rel += step; });
+  mem.moodDay = today; mem.moodT = Date.now(); save();
+}
+const moodOf = id => (mem.mood || {})[id] || 0;
+function bumpMood(id, n) { mem.mood = mem.mood || {}; mem.mood[id] = Math.max(-3, Math.min(3, moodOf(id) + n)); }
+// how two cats feel about each other: mem.rels[pair id] = {rel, broken, mend}
+function relOf(p) {
+  mem.rels = mem.rels || {};
+  if (!mem.rels[p.id]) mem.rels[p.id] = p.id === 'bram_pim' && typeof mem.rel === 'number' ? {rel: mem.rel, broken: !!mem.relBroken, mend: mem.mend || {}} : {rel: p.start, broken: false, mend: {}};
+  const r = mem.rels[p.id]; r.mend = r.mend || {}; return r;
+}
+const pairById = id => PAIRS.find(p => p.id === id);
+const pairsOf = c => c ? PAIRS.filter(p => p.a === c.id || p.b === c.id) : [];
+const partnerIn = (p, c) => byId(p.a === c.id ? p.b : p.a);
+const pairWith = (c, o) => PAIRS.find(p => (p.a === c.id && p.b === o.id) || (p.b === c.id && p.a === o.id));
+function stageOf(p) { const r = relOf(p); if (r.broken) return 'broken'; return p.stages.find(s => r.rel >= s.min).id; }
+function changeRel(p, n) {
+  const r = relOf(p); r.rel = Math.max(-10, Math.min(10, r.rel + n));
+  if (!r.broken && r.rel <= p.breakAt) { r.broken = true; r.mend = {}; bumpMood(p.a, -1); bumpMood(p.b, -1); noteJ(p.journal.fell); }
+  if (stageOf(p) === 'best') noteJ(p.journal.best);
+}
+// a line that shows how this cat is doing, or how things are with someone. null if nothing to show.
+function feelingLine(c, chance) {
+  const m = moodOf(c.id), ml = MOOD_LINES[c.id];
+  if (ml && m <= -2 && Math.random() < chance) return pick(ml.low);
+  if (ml && m >= 2 && Math.random() < chance) return pick(ml.high);
+  const ps = pairsOf(c).filter(p => metC(partnerIn(p, c)) && stageOf(p) !== 'normal' && (p.lines[c.id] || {})[stageOf(p)]);
+  if (ps.length && Math.random() < chance * .7) { const p = pick(ps); return pick(p.lines[c.id][stageOf(p)]); }
+  return null;
+}
+function pairOption(c) {
+  const day = dayKey(now()); mem.pairDone = mem.pairDone || {};
+  let all = [];
+  pairsOf(c).filter(p => metC(partnerIn(p, c))).forEach(p => { const st = stageOf(p), r = relOf(p);
+    Object.keys(p.actions).forEach(k => { if (p.actions[k].when.includes(st) && mem.pairDone[p.id + c.id + k] !== day && !(k === 'mend' && r.mend[c.id])) all.push({p, k}); }); });
+  if (all.some(x => x.k === 'mend')) all = all.filter(x => x.k === 'mend');
+  if (!all.length) return null;
+  const {p, k} = pick(all); return {k:'p:' + p.id + ':' + k, label:p.actions[k][c.id].label};
+}
+function doPair(c, pid, k) {
+  const p = pairById(pid), a = p.actions[k], mine = a[c.id], other = partnerIn(p, c), r = relOf(p);
+  mem.pairDone = mem.pairDone || {}; mem.pairDone[p.id + c.id + k] = dayKey(now());
+  let ans = mine.answer;
+  if (k === 'mend') {
+    r.mend[c.id] = true;
+    if (r.mend[other.id]) { r.broken = false; r.rel = 1; r.mend = {}; bumpMood(c.id, 2); bumpMood(other.id, 2); noteJ(p.journal.made); ans = mine.done; }
+  } else {
+    if (a.rel) changeRel(p, a.rel);
+    bumpMood(c.id, mine.mood != null ? mine.mood : a.mood || 0);
+    if (a.other) bumpMood(other.id, a.other);
+    if (k === 'side') mem.friend[other.id] = Math.max(1, fp(other) - 1);
+  }
+  save(); return ans;
+}
+// teasing: offered now and then, once a day per cat
+function teaseOption(c) { mem.teaseDay = mem.teaseDay || {}; return TEASE[c.id] && mem.teaseDay[c.id] !== dayKey(now()) && Math.random() < .3 ? {k:'tz', label:TEASE[c.id].label} : null; }
+function doTease(c) { mem.teaseDay = mem.teaseDay || {}; mem.teaseDay[c.id] = dayKey(now()); bumpMood(c.id, TEASE[c.id].mood); save(); return TEASE[c.id].answer; }
+
+/* ---------- Noon and Hollis ---------- */
+// mem.nh.step: 0 not started, 1 Noon wants to meet, 2 Bram agreed (mem.nh.slow = which night), 3 met
+const nhStep = () => (mem.nh || {}).step || 0;
+const nhReady = () => nhStep() === 0 && mem.mail.got.includes('both');
+const nhTonight = () => nhStep() === 2 && mem.nh.slow === favDay();
+function nhNoonNight() {   // is Noon out at night?
+  if (nhTonight()) return {here:true, x:330, sprite:'cat_sit', where:'under the lit window, awake', doing:['staying awake (barely)']};
+  if (nhStep() === 3 && (mem.nh.metNight === favDay() || (dayRoll('noonnight') % 100) < NH.nightTogether * 100)) return {here:true, x:330, sprite:'cat_sit', where:'under the lit window, with Hollis', doing:['sitting with Hollis']};
+  return null;
+}
+function nhLine(c, L) {   // story lines for Noon and Hollis, or null
+  const s = nhStep();
+  if (c.id === 'noon' && L === 'dusk' && s === 1) return pick(NH.noonDusk1);
+  if (c.id === 'noon' && L === 'dusk' && nhTonight()) return NH.noonDusk2;
+  if (L === 'night' && nhTonight() && NH.nightWait[c.id]) return pick(NH.nightWait[c.id]);
+  if (s === 3 && NH.after[c.id] && NH.after[c.id][L]) return pick(NH.after[c.id][L]);
+  return null;
+}
+function nhOption(c, L) {
+  if (c.id === 'noon' && nhReady()) return {k:'nh:want', label:NH.noonAsk.label};
+  if (c.id === 'lamp' && L === 'dusk' && nhStep() === 1) return {k:'nh:slow', label:NH.bramAsk.label};
+  return null;
+}
+function nhChoose(c, k) {
+  mem.nh = mem.nh || {step:0};
+  if (k === 'nh:want') { mem.nh.step = 1; save(); noteJ('nh_want'); return NH.noonAsk.answer; }
+  if (k === 'nh:slow') {
+    mem.nh.step = 2; mem.nh.slow = favDay(); save(); noteJ('nh_slow');
+    say(nameOf(c), NH.bramAsk.answer, NH.bramAsk.then, c._anchor);
+    setTimeout(() => { if (convo && convo.c === c) say(nameOf(c), NH.bramAsk.yes, '(come back tonight, after dusk)', c._anchor); }, 2600);
+    return null;
+  }
+}
+function nhMeetNow(L) { return nhTonight() && L === 'night' && mem.place === 'street'; }
+
+/* ---------- cats talking to each other ---------- */
+let scene = null, inScene = false, forceScene = false;
+function scenesHere(L) {
+  const day = dayKey(now()); mem.sceneDay = mem.sceneDay || {};
+  return SCENES.filter(s => s.place === mem.place && s.layer === L && (forceScene || mem.sceneDay[s.id] !== day) &&
+    s.cats.every(id => { const c = byId(id), sc = sched(c, L); return c && sc && sc.here && placeOf(sc) === mem.place && metC(c); }));
+}
+function maybeScene() {
+  if (scene || game || !$('panel').hidden || (convo && convo.mode)) return;
+  const L0 = layerOf(hourNow()).id;
+  if (nhMeetNow(L0) && metC(byId('nine'))) { scene = {lines: NH.meeting, i: 0, t: setTimeout(stepScene, 1600), onDone: () => { mem.nh.step = 3; mem.nh.metNight = favDay(); noteJ('they_met'); queueLetter('met', 1); save(); }}; return; }
+  const L = layerOf(hourNow()).id, list = scenesHere(L);
+  if (!list.length || (!forceScene && Math.random() >= SCENE_CHANCE)) { forceScene = false; return; }
+  forceScene = false;
+  const s = pick(list), lines = s.byStage ? (s.byStage[stageOf(pairById(s.pair || 'bram_pim'))] || s.byStage.normal) : s.lines;
+  mem.sceneDay[s.id] = dayKey(now()); save();
+  scene = {lines, i: 0, t: setTimeout(stepScene, 1400)};
+}
+function stepScene() {
+  if (!scene) return;
+  const [who, text] = scene.lines[scene.i], c = byId(who), last = scene.i === scene.lines.length - 1;
+  document.querySelectorAll('#char .cat.talking').forEach(g => g.classList.remove('talking'));
+  const g = document.querySelector('#char .cat[data-c="' + who + '"]'); if (g) { void g.getBBox(); g.classList.add('talking'); }
+  inScene = true; say(nameOf(c), text, last ? '(you overheard them)' : '(click to keep listening)', c._anchor); inScene = false;
+  scene.i++;
+  if (last) { noteJ('overheard'); if (scene.onDone) scene.onDone(); scene = null; setTimeout(() => document.querySelectorAll('#char .cat.talking').forEach(x => x.classList.remove('talking')), 900); return; }
+  scene.t = setTimeout(stepScene, 1800 + text.length * 45);
+}
+function stopScene() { if (!scene) return; clearTimeout(scene.t); scene = null; document.querySelectorAll('#char .cat.talking').forEach(x => x.classList.remove('talking')); }
+
+/* ---------- writing letters ---------- */
+// reply letters are made from WRITE.replies. a second reply of the same kind gets an id like r_lamp_hello~2.
+CHARS.forEach(c => WRITE.kinds.forEach(k => { const t = (WRITE.replies[c.id] || {})[k.id]; if (t) LETTERS['r_' + c.id + '_' + k.id] = {from: c.secretName || c.name, text: t}; }));
+const aliasLetter = id => { if (!LETTERS[id] && id.includes('~') && LETTERS[id.split('~')[0]]) LETTERS[id] = LETTERS[id.split('~')[0]]; };
+mem.mail.got.forEach(aliasLetter); mem.mail.queue.forEach(q => aliasLetter(q.id));
+function showWriter(to) {
+  openPanel('write a letter', mem.mail.wroteDay === dayKey(now()) ? WRITE.full : to ? 'what do you want to say to ' + nameOf(byId(to)) + '?' : 'who is it for?');
+  if (mem.mail.wroteDay === dayKey(now())) { $('pgrid').innerHTML = tabs() + '<p><button class="btn" data-tab="letters">back</button></p>'; return; }
+  if (!to) { $('pgrid').innerHTML = tabs() + '<p>' + CHARS.filter(metC).map(c => '<button class="btn" data-writeto="' + c.id + '">' + esc(nameOf(c)) + '</button>').join(' ') + '</p><p><button class="btn" data-tab="letters">back</button></p>'; return; }
+  $('pgrid').innerHTML = tabs() + '<div class="letter"><small>dear ' + esc(nameOf(byId(to)).toLowerCase()) + ',</small>' +
+    WRITE.kinds.map(k => '<p><button class="wbtn wpick" data-send="' + to + ':' + k.id + '">→ ' + esc(k.text) + '</button></p>').join('') +
+    '<button class="btn" data-write="1">someone else</button></div>';
+}
+function sendLetter(to, kid) {
+  const c = byId(to), k = WRITE.kinds.find(x => x.id === kid); if (!c || !k || mem.mail.wroteDay === dayKey(now())) return;
+  mem.mail.wroteDay = dayKey(now());
+  mem.friend[c.id] = Math.max(1, fp(c) + k.friend); bumpMood(c.id, k.mean ? (WRITE.meanMood[c.id] || -1) : k.mood);
+  let id = 'r_' + c.id + '_' + kid, n = 2; while (mem.mail.got.includes(id) || mem.mail.queue.some(q => q.id === id)) id = 'r_' + c.id + '_' + kid + '~' + n++;
+  aliasLetter(id); queueLetter(id, 1); noteJ('wrote_letter'); save();
+  openPanel('letter sent', WRITE.posted); $('pgrid').innerHTML = tabs() + '<p><button class="btn" data-tab="letters">back to letters</button></p>';
+}
+
+/* ---------- stories that take a while ---------- */
+let storyNoWait = false;   // testing
+function storyStep(sid) {   // the next step of a story, if it can happen today
+  mem.story = mem.story || {}; const s = mem.story[sid] = mem.story[sid] || {ch: 0, day: ''};
+  const step = STORIES[sid][s.ch]; if (!step) return null;
+  if (s.ch > 0 && s.day === favDay() && !storyNoWait) return null;          // one step a day
+  if (step.need && Object.keys(step.need).some(id => fp(byId(id)) < step.need[id])) return null;
+  return step;
+}
+function storyDone(sid) {
+  const s = mem.story[sid], step = STORIES[sid][s.ch];
+  s.ch++; s.day = favDay(); noteJ(step.j); if (step.letter) queueLetter(step.letter, 1); save();
+}
+const layerOk = (step, L) => (!step.layer || step.layer === L) && (!step.layers || step.layers.includes(L));
+function storyAskFor(c, L) {   // a story chat option for this cat right now
+  for (const sid in STORIES) { const st = storyStep(sid); if (st && st.type === 'ask' && st.cat === c.id && layerOk(st, L)) return {k:'st:' + sid, label:st.label}; }
+  return null;
+}
+function storyLook(id, L) {   // returns story text if looking at this thing is the next step
+  for (const sid in STORIES) { const st = storyStep(sid); if (st && st.type === 'look' && st.thing === id && layerOk(st, L)) { storyDone(sid); return st.text; } }
+  return null;
+}
+function storyTopic(c, tid) { for (const sid in STORIES) { const st = storyStep(sid); if (st && st.type === 'topic' && st.cat === c.id && st.topic === tid) storyDone(sid); } }
+
+/* ---------- cats giving you things ---------- */
+let forceGift = false;   // testing
+function maybeGift(c) {
+  const pool = GIFTS_FROM[c.id];
+  if (!pool || !fp(c) || (fp(c) < GIFT_RULES.minFriend && !forceGift)) return null;
+  mem.gifts = mem.gifts || {day:'', last:{}, got:[]};
+  const today = dayKey(now());
+  if (!forceGift) {
+    if (mem.gifts.day === today) return null;
+    if (mem.gifts.last[c.id] && Date.now() - mem.gifts.last[c.id] < GIFT_RULES.gapDays * 864e5) return null;
+    if (Math.random() >= GIFT_RULES.chance) return null;
+  }
+  forceGift = false;
+  const fresh = pool.filter(g => !mem.gifts.got.includes(g.item)), g = pick(fresh.length ? fresh : pool);
+  mem.inv[g.item] = (mem.inv[g.item] || 0) + 1;
+  mem.gifts.day = today; mem.gifts.last[c.id] = Date.now();
+  if (!mem.gifts.got.includes(g.item)) mem.gifts.got.push(g.item);
+  save(); noteJ('gift_back');
+  return g;
+}
 function talkTo(c) {
   const L = layerOf(hourNow()).id, s = sched(c, L) || {};
   if (!s.here) { showProfile(c); say(nameOf(c), 'not out right now.', '', [500, 300]); return; }
@@ -1401,35 +2567,46 @@ function talkTo(c) {
     say(nameOf(c), NOTES.ask, '(Noon gave you a note. it\'s in my stuff.)', c._anchor); showProfile(c); showChoices(c); return;
   }
   checkFavors('talk', c.id);
+  const ck = dayKey(now()) + ':' + L; mem.chat = mem.chat || {};
   if (mem.fav && mem.fav.thanks && mem.fav.thanks.length) { const fi = mem.fav.thanks.findIndex(id => FAVORS.find(f => f.id === id).from === c.id);
     if (fi >= 0) { const f = FAVORS.find(x => x.id === mem.fav.thanks[fi]); mem.fav.thanks.splice(fi, 1); save(); say(nameOf(c), f.done, '(favor done)', c._anchor); showProfile(c); showChoices(c); return; } }
-  const line = chooseLine(c, L), tk = mem.talks[c.id] || 0;
-  if (tk < 3) { mem.friend[c.id] = fp(c) + 1; mem.talks[c.id] = tk + 1; save(); checkFriendLetters(c); }
-  const canGame = c.id === 'lamp' && L === 'dusk' && mem.place === 'street' && !game && mem.lampDay !== dayKey(now());
-  say(nameOf(c), line, c.id === 'kit' && beanAtShop() ? '→ open the shop' : canGame ? LAMP_GAME.offer : '', c._anchor);
-  $('hint').classList.toggle('shoplink', c.id === 'kit' && beanAtShop());
+  { const f = favorToAsk(c); if (f) { checkFriendLetters(c); askFavor(c, f); return; } }
+  if (convo && convo.c === c && !convo.mode) { const cv = convo; say(nameOf(c), CHAT[c.id].prompt, '', c._anchor); convo = cv; showChoices(c); return; }
+  if (mem.chat[c.id] === ck) { say(nameOf(c), pick(CHAT[c.id].idle), '', c._anchor); convo = {c, asked: [], n: 0, idle: true}; showChoices(c); showProfile(c); render(false, true); return; }
+  const gift = maybeGift(c);
+  if (gift) greeted[c.id] = 1;
+  const line = gift ? gift.line : chooseLine(c, L);
+  mem.friend[c.id] = fp(c) + 1; save(); checkFriendLetters(c);
+  const canGame = !gift && c.id === 'lamp' && L === 'dusk' && mem.place === 'street' && !game;
+  const shopHint = !gift && c.id === 'kit' && beanAtShop();
+  say(nameOf(c), line, gift ? '(' + nameOf(c) + ' gave you ' + ITEMS[gift.item].name + '. it\'s in my stuff.)' : shopHint ? '→ open the shop' : canGame ? LAMP_GAME.offer : '', c._anchor);
+  $('hint').classList.toggle('shoplink', shopHint);
   $('hint').classList.toggle('gamelink', canGame);
-  showProfile(c); showChoices(c);
+  convo = {c, asked: [], n: 0}; showProfile(c); showChoices(c); render(false, true);
 }
 function look(id) {
   const o = THINGS.find(x => x.id === id), L = layerOf(hourNow()).id;
+  { const stx = storyLook(id, L); if (stx) { say(o.name, stx, '(this feels important)', [o.x + SPR[o.sprite][0]*o.size*.4, 456 - SPR[o.sprite][1]*o.size]); return; } }
   if (o.shop && beanAtShop()) { openShop(); return; }
   if (o.id === 'a' && collectMail()) return;
   if (L === 'late') noteJ('look_' + o.id + '_late');
   checkFavors('look', o.id);
-  say(o.name, pick(o[L] || o.any || ['nothing here right now.']), '', [o.x + SPR[o.sprite][0]*o.size*.4, 456 - SPR[o.sprite][1]*o.size]);
+  let lp = okPool(o[L]).length ? okPool(o[L]) : okPool(o.any);
+  say(o.name, pick(lp.length ? lp : ['nothing here right now.']), '', [o.x + SPR[o.sprite][0]*o.size*.4, 456 - SPR[o.sprite][1]*o.size]);
 }
 const byId = id => CHARS.find(c => c.id === id);
 const keyAct = (el, fn) => el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const r = fn(e); if (r !== false) e.preventDefault(); } });
 $('char').addEventListener('click', e => { const g = e.target.closest('.cat'); if (g) talkTo(byId(g.dataset.c)); });
 keyAct($('char'), e => { const g = e.target.closest('.cat'); if (!g) return false; talkTo(byId(g.dataset.c)); });
-$('btn').addEventListener('click', e => { if (e.target.closest('#lostButton')) collectButton(); });
+$('btn').addEventListener('click', e => { if (e.target.closest('#lostButton')) collectButton(); else if (e.target.closest('#lostThing')) pickLost(); });
 $('mailflag').addEventListener('click', () => collectMail());
-$('lamphits').addEventListener('click', e => { const h = e.target.closest('.lh'); if (h) lightLamp(+h.dataset.i, true); });
+$('orb').addEventListener('click', e => { if (e.target.closest('#moonHit')) talkMoon(); });
+keyAct($('orb'), e => { if (!e.target.closest('#moonHit')) return false; talkMoon(); });
+$('lamphits').addEventListener('pointerdown', e => { const h = e.target.closest('.lh'); if (h) { e.preventDefault(); lightLamp(+h.dataset.i); } });
 $('tSp').addEventListener('click', e => { const b = e.target.closest('.tb'); if (!b) return; fakeSpecial = b.dataset.s === 'real' ? null : b.dataset.s;
   $('tSp').querySelectorAll('.tb').forEach(x => x.classList.toggle('on', x === b)); render(false); });
 keyAct($('mailflag'), () => collectMail());
-keyAct($('btn'), () => collectButton());
+keyAct($('btn'), e => { if (e.target.closest('#lostThing')) pickLost(); else collectButton(); });
 $('talk').addEventListener('click', () => { if (selected) talkTo(selected); $('stage').scrollIntoView({behavior:'smooth'}); });
 $('shopBtn').addEventListener('click', () => { openShop(); $('stage').scrollIntoView({behavior:'smooth'}); });
 $('whoList').addEventListener('click', e => { const li = e.target.closest('li'); if (li) showProfile(byId(li.dataset.c)); });
@@ -1440,20 +2617,34 @@ $('exits').addEventListener('click', e => { const b = e.target.closest('.exit');
 document.querySelectorAll('.tags a[data-place]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); goTo(a.dataset.place); }));
 $('bagTag').addEventListener('click', e => { e.preventDefault(); openBag('stuff'); });
 $('purse').addEventListener('click', () => openBag('stuff'));
-$('pclose').addEventListener('click', closePanel);
+$('bagBtn').addEventListener('click', () => openBag('stuff'));
+$('soundBtn').addEventListener('click', () => { mem.sound = !soundOn(); save(); renderSoundBtn(); if (soundOn()) { ac(); setTimeout(() => { render(false, true); sfx.noted(); }, 60); } else stopAllSound(); });
+document.addEventListener('pointerdown', () => { if (soundOn() && (!SFX.ctx || SFX.ctx.state !== 'running')) { const c = ac(); if (c) c.resume().then(() => render(false, true)).catch(() => {}); } }, true);
+renderSoundBtn();
+$('pclose').addEventListener('click', () => { if (!mem.introDone && $('ptitle').textContent === 'welcome to mewcorner') { mem.introDone = true; save(); } closePanel(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('panel').hidden) closePanel(); });
 $('pgrid').addEventListener('click', e => {
   const b = e.target.closest('[data-buy]'); if (b) return buy(b.dataset.buy);
   const g = e.target.closest('[data-give]'); if (g) return give(g.dataset.give, g.dataset.item);
+  const ib = e.target.closest('[data-intro]'); if (ib) { if (ib.dataset.intro === 'done') { mem.introDone = true; save(); closePanel(); } else showIntro(+ib.dataset.intro); return; }
   const tb = e.target.closest('[data-tab]'); if (tb) { bagTab = tb.dataset.tab; return openBag(bagTab); }
   const lt = e.target.closest('[data-letter]'); if (lt) return showLetters(lt.dataset.letter);
+  const ct = e.target.closest('[data-cat]'); if (ct) return showCats(ct.dataset.cat);
+  if (e.target.closest('[data-write]')) return showWriter();
+  const wt = e.target.closest('[data-writeto]'); if (wt) return showWriter(wt.dataset.writeto);
+  const sd = e.target.closest('[data-send]'); if (sd) { const [to, kid] = sd.dataset.send.split(':'); return sendLetter(to, kid); }
   if (e.target.closest('[data-back]')) return openBag('stuff');
   const it = e.target.closest('[data-item]'); if (it) return openBag(it.dataset.item);
 });
 $('choices').addEventListener('click', e => { const chb = e.target.closest('.choice'); if (chb) choose(chb.dataset.k); });
-$('box').addEventListener('click', e => { if (e.target.closest('.shoplink')) { openShop(); return; } if (e.target.closest('.gamelink')) { startLampGame(); return; } if (typer) { clearInterval(typer); typer = null; } });
+$('box').addEventListener('click', e => { if (e.target.closest('.shoplink')) { openShop(); return; } if (e.target.closest('.gamelink')) { explainLampGame(); return; } const typing = !!typer; finishLine(); if (scene && !typing) { clearTimeout(scene.t); stepScene(); } });
 document.addEventListener('click', e => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
-addEventListener('resize', placeBubble);
+// on phones the speech bubble lives under the street instead of inside it
+function moveBubble() { const box = $('box'), small = innerWidth <= 640;
+  if (small && box.parentNode !== $('mobileSay')) $('mobileSay').appendChild(box);
+  if (!small && box.parentNode !== $('stage')) $('stage').appendChild(box);
+  placeBubble(); }
+addEventListener('resize', moveBubble); moveBubble(); setTimeout(() => panTo(anchor[0], true), 50);
 $('tTime').addEventListener('click', e => { const b = e.target.closest('.tb'); if (!b) return;
   stopGame(); fakeHour = +b.dataset.h; $('tTime').querySelectorAll('.tb').forEach(x => x.classList.toggle('on', x === b)); render(false); });
 $('tWx').addEventListener('click', e => { const b = e.target.closest('.tb'); if (!b) return;
@@ -1462,7 +2653,7 @@ $('week').addEventListener('click', () => { const c = selected || CHARS[0]; say(
 $('nextVisit').addEventListener('click', () => { newVisit(); save(); render(false, true); toast('pretend you came back later · visit ' + mem.visits + (mailWaiting().length ? ' · you have mail' : '')); });
 $('giveBtn').addEventListener('click', () => { mem.buttons += 10; save(); renderPurse(); say('testing', '+10 buttons.', '', [500, 300]); });
 $('reset').addEventListener('click', () => {
-  mem = {visits:1, first:Date.now(), last:Date.now(), friend:{}, talks:{}, seen:[], day:dayKey(now()), votes:{}, buttons:START_BUTTONS, inv:{}, spawn:[...BUTTON_SPOTS[0], 'button'], place:mem.place, mail:{queue:[{id:'welcome', at:0}], got:[], read:[], nine:0}, journal:[], notes:{}}; save();
+  mem = {visits:1, first:Date.now(), last:Date.now(), friend:{}, talks:{}, seen:[], day:dayKey(now()), votes:{}, buttons:START_BUTTONS, inv:{}, spawn:[...BUTTON_SPOTS[0], 'button'], place:mem.place, mail:{queue:[{id:'welcome', at:0}], got:[], read:[], nine:0}, journal:[], notes:{}, chat:{}, introDone:true}; save();
   for (const k in greeted) delete greeted[k]; render(false); renderPoll(); say('the street', 'memory wiped. nobody knows you.', '', [500, 300]);
 });
 
@@ -1472,6 +2663,18 @@ showTests(); addEventListener('hashchange', showTests);
 try { $('testwrap').open = localStorage.getItem('catpage.tests') === '1'; } catch (er) {}
 $('testwrap').addEventListener('toggle', () => { try { localStorage.setItem('catpage.tests', $('testwrap').open ? '1' : '0'); } catch (er) {} });
 render(true); renderPoll();
+if (!mem.introDone) setTimeout(() => showIntro(0), 500);
+$('introBtn').addEventListener('click', () => showIntro(0));
+$('rollBtn').addEventListener('click', () => { daySalt = String(Math.random()).slice(2, 7); const n = newsToday(), l = lostToday(); render(false, true); say('testing', 'new random day. news: ' + (n ? n.id : 'none') + ' · lost: ' + (l ? l.id + ' (' + l.place + ')' : 'none'), '', [500, 300]); });
+const pairTest = n => { const p = pairById('bram_pim'), r = relOf(p); if (n > 0) { r.broken = false; r.mend = {}; } changeRel(p, n); save(); say('testing', 'bram & pim are now: ' + stageOf(p) + ' (' + r.rel + ')', '', [500, 300]); };
+$('pairUp').addEventListener('click', () => pairTest(4));
+$('pairDown').addEventListener('click', () => pairTest(-4));
+$('sceneBtn').addEventListener('click', () => { stopScene(); forceScene = true; maybeScene(); if (!scene) say('testing', 'no two cats you\'ve met are here together right now.', '', [500, 300]); });
+$('nhBtn').addEventListener('click', () => { ['noon','nine'].forEach(id => { mem.friend[id] = Math.max(fp(byId(id)), 8); noteJ('meet_' + id); });
+  mem.notes = Object.assign(mem.notes || {}, {asked: true}); ['carry_1','carry_2'].forEach(noteJ);
+  if (!mem.mail.got.includes('both')) mem.mail.got.push('both'); mem.nh = {step:0}; save(); render(false, true); say('testing', 'noon & hollis story ready. talk to Noon (morning or dusk).', '', [500, 300]); });
+$('storyBtn').addEventListener('click', () => { storyNoWait = !storyNoWait; say('testing', 'stories: ' + (storyNoWait ? 'no waiting between steps (until reload)' : 'one step a day again'), '', [500, 300]); });
+$('giftBtn').addEventListener('click', () => { forceGift = true; say('testing', 'the next cat you say hi to will give you something.', '', [500, 300]); });
 document.fonts && document.fonts.ready.then(placeBubble);
 setInterval(drawClock, 20000);
 let lastLayer = layerOf(hourNow()).id;
