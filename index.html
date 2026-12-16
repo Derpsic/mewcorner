@@ -149,6 +149,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .jr li i{opacity:.55}
 .jr li.got{font-weight:normal}
 /* added 2026-12-15: these apply at every screen size */
+.pour{animation:pour 1.4s ease-in-out forwards;transform-box:fill-box;transform-origin:30% 90%}
+@keyframes pour{0%{opacity:0;transform:rotate(0)}15%{opacity:1}35%,80%{transform:rotate(18deg);opacity:1}100%{opacity:0;transform:rotate(0)}}
+.drip{animation:drip 1.4s ease-in forwards;opacity:0}
+@keyframes drip{0%,30%{opacity:0;transform:translateY(-6px)}45%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
+.sellhead{grid-column:1/-1;margin:8px 0 0}
+.flyitem{position:fixed;z-index:60;height:auto;pointer-events:none;transition:transform .85s cubic-bezier(.35,0,.55,1),opacity .85s;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+#bagBtn.bump,#purse.bump{animation:bump .45s ease-out}
+@keyframes bump{40%{transform:scale(1.28) rotate(-6deg)}100%{transform:none}}
+.twinkle{animation:twinkle 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center;pointer-events:none}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.55) rotate(0)}50%{opacity:1;transform:scale(1) rotate(20deg)}}
+body.lampgame #garden{pointer-events:none}
 /* while the lamp game is on: nothing gets in the way of the lamps */
 body.lampgame #box{pointer-events:none;opacity:.45}
 body.lampgame #char,body.lampgame #things,body.lampgame #btn,body.lampgame #mailflag,body.lampgame #orb,body.lampgame #toast{pointer-events:none}
@@ -197,7 +208,16 @@ body.lampgame #char,body.lampgame #things,body.lampgame #btn,body.lampgame #mail
   #mobileSay .bubble{position:relative;left:auto!important;top:auto!important;transform:none!important;width:auto;font-size:16px;border-width:20px 20px 32px 36px}
   #mobileSay .bubble b,#mobileSay .bubble span,#mobileSay .bubble small{transform:none!important}
   .panel{position:fixed;width:94vw;max-height:82vh;top:50%;left:50%}
-  .stage .toast{position:fixed;bottom:16px;font-size:15px;padding:10px 16px 8px}
+  .stage .toast{position:fixed;bottom:auto;top:12px;font-size:15px;padding:10px 16px 8px}
+  /* phones: everything you tap is at least finger-sized */
+  .hud{position:static;gap:8px;justify-content:center;margin:10px auto 0;max-width:1200px}
+  .hud .purse{min-height:42px;min-width:52px;justify-content:center;font-size:18px;padding:8px 12px 6px}
+  .hud .purse img{height:24px!important}
+  #exits{display:flex;gap:10px;max-width:1200px;margin:8px auto 0;padding:0 10px}
+  #exits .exit{position:static;flex-direction:row;gap:4px;min-width:0}
+  #exits .exit.right{margin-left:auto}
+  #exits .exit img{display:none}
+  #exits .exit span{font-size:17px;padding:12px 16px 10px;margin-top:0}
   .stage .toast.paper::before{border-width:12px}
   .stage .panel.paper::before{border-width:20px}
   .panel{box-shadow:0 0 0 100vmax rgba(20,15,10,.45)}
@@ -228,6 +248,7 @@ body.lampgame #char,body.lampgame #things,body.lampgame #btn,body.lampgame #mail
   <g id="front" filter="url(#tint)">
     <g id="decor"></g>
     <g id="things"></g>
+    <g id="garden"></g>
     <g id="char"></g>
     <g id="btn"></g>
     <g id="mailflag"></g>
@@ -277,7 +298,7 @@ body.lampgame #char,body.lampgame #things,body.lampgame #btn,body.lampgame #mail
     <button class="paper wide tb on" data-s="real">real calendar</button><button class="paper wide tb" data-s="">normal day</button><button class="paper wide tb" data-s="snow">first snow</button><button class="paper wide tb" data-s="fullmoon">full moon</button><button class="paper wide tb" data-s="longnight">longest night</button><button class="paper wide tb" data-s="halloween">halloween</button>
   </div>
   <div class="grp">
-    <button class="paper wide tb" id="week">pretend i was gone a week</button><button class="paper wide tb" id="nextVisit">pretend i came back later</button><button class="paper wide tb" id="giveBtn">+10 buttons</button><button class="paper wide tb" id="rollBtn">roll a new random day</button><button class="paper wide tb" id="pairUp">bram &amp; pim: closer</button><button class="paper wide tb" id="pairDown">bram &amp; pim: worse</button><button class="paper wide tb" id="sceneBtn">two cats talk (here)</button><button class="paper wide tb" id="nhBtn">start noon &amp; hollis story</button><button class="paper wide tb" id="storyBtn">stories: no waiting</button><button class="paper wide tb" id="giftBtn">next cat gives me something</button><button class="paper wide tb" id="introBtn">show intro</button><button class="paper wide tb" id="reset">forget me</button>
+    <button class="paper wide tb" id="week">pretend i was gone a week</button><button class="paper wide tb" id="nextVisit">pretend i came back later</button><button class="paper wide tb" id="giveBtn">+10 buttons</button><button class="paper wide tb" id="rollBtn">roll a new random day</button><button class="paper wide tb" id="pairUp">bram &amp; pim: closer</button><button class="paper wide tb" id="pairDown">bram &amp; pim: worse</button><button class="paper wide tb" id="sceneBtn">two cats talk (here)</button><button class="paper wide tb" id="nhBtn">start noon &amp; hollis story</button><button class="paper wide tb" id="storyBtn">stories: no waiting</button><button class="paper wide tb" id="growBtn">garden: grow one step</button><button class="paper wide tb" id="giftBtn">next cat gives me something</button><button class="paper wide tb" id="introBtn">show intro</button><button class="paper wide tb" id="reset">forget me</button>
   </div>
 </div>
 </details>
@@ -407,7 +428,7 @@ const CHARS = [
     schedule: {
       morning:   {here:true, x:545, sprite:'keeper', where:'at the tower door', doing:['running late','looking for the key (it\'s in his paw)']},
       afternoon: {here:true, x:560, sprite:'keeper', where:'at the clock tower', doing:['winding the clock','counting the stairs again']},
-      dusk:      {here:true, place:'square', x:665, sprite:'keeper', where:'by the fountain', doing:['sitting down (finally)']},
+      dusk:      {here:true, place:'square', x:322, sprite:'keeper', where:'by the fountain', doing:['sitting down (finally)']},
       night:{here:false}, late:{here:false}
     },
     talk: {
@@ -677,6 +698,9 @@ const JOURNAL = [
   {id:'ten2', story:'ten', ch:1, text:'Under Bean\'s crate: a square pressed into the ground, and a chip of blue paint.', hint:'look closely where the tenth house stood (when the shop isn\'t open)'},
   {id:'ten3', story:'ten', ch:2, text:'The door at number nine is the same blue.', hint:'look for that blue somewhere else'},
   {id:'ten4', story:'ten', ch:3, text:'Number nine is the tenth house. It moved. It remembers.', hint:'tell the one who carries the letters'},
+  {id:'planted',    text:'Planted something in the square.', hint:'the square has room for a garden'},
+  {id:'harvest',    text:'Grew something from nothing. Well, from a seed.', hint:'water it, wait, water it again'},
+  {id:'catnip',     text:'Gave a cat catnip. They\'ll be fine. Probably.', hint:'some plants are a little much for cats'},
   {id:'gift_back',   text:'One of the cats gave you something. Just because.', hint:'be a good friend for a while'},
   {id:'meet_lamp',   text:'Met Bram, asleep on the bench.',              hint:'someone naps on the street in the afternoon'},
   {id:'meet_keeper', text:'Met Pim at the tower. He was late.',          hint:'someone is always late in the morning'},
@@ -837,7 +861,8 @@ const CHAT = {
     topics:[
       {id:'name', ask:'why are you called noon?', answer:'it\'s when i\'m the most awake! also the sun told me. not out loud.'},
       {id:'window',ask:'what do you think is in the window?', answer:'somebody nice. you can tell from the light. it\'s a nice light.'},
-      {id:'up',   ask:'do you ever stay up?', answer:'i try! i always fall asleep right when the lamps come on. it\'s like they\'re telling me to.'},
+      {id:'up',   ask:'do you ever stay up?', answer:'i try! i always fall asleep right when the lamps come on. it\'s like they\'re telling me to.',
+       afterMeeting:'sometimes! when bram lights the lamps slow. hollis stays up with me. well, hollis is always up. i just finally get to be there too.'},
       {id:'far',  ask:'want to see the far end someday?', min:6, answer:'...yes. but only in the daytime. is there daytime there? i\'ve heard there isn\'t, really.'}
     ],
     opinions:{lamp:'bram is so grumpy! i love him. don\'t tell him.', keeper:'pim says good morning to the clock. i say good morning to pim. it\'s a whole system.',
@@ -935,7 +960,20 @@ const FAVORS = [
   {id:'p_bench',  from:'keeper', type:'look', thing:'b', when:'late', reward:3,
    ask:'is bram really on the bench at 3am or does he just say that? go look for me! i can\'t, i\'m asleep then! very asleep!', done:'he WASN\'T? he was under a lamp? ...he\'s been lying about the bench for YEARS.'},
   {id:'h_thanks', from:'nine',   type:'talk', to:'mail', reward:3,
-   ask:'tell the mail one... thank you. for always coming to number nine. even though it isn\'t on his route.', done:'...he said you\'re welcome? like that? ...good.'}
+   ask:'tell the mail one... thank you. for always coming to number nine. even though it isn\'t on his route.', done:'...he said you\'re welcome? like that? ...good.'},
+  // garden favors (only once you've grown something)
+  {id:'g_tea',   from:'keeper', type:'bring', item:'tea_4',  reward:4, needGarden:true,
+   ask:'i need tea. for the clock. it runs better when i\'ve had tea. you grow things now, right?', done:'TEA. the clock thanks you. i thank you. we\'ll both be on time. probably.'},
+  {id:'g_bell',  from:'lamp',   type:'bring', item:'bell_4', reward:5, needGarden:true,
+   ask:'lamp three could use a friend. a flower that glows a little. you grow things now. so.', done:'...a bellflower. i\'ll put it by lamp three. they look alike. don\'t say anything.'},
+  {id:'g_nip',   from:'kit',    type:'bring', item:'nip_4',  reward:4, needGarden:true,
+   ask:'i need catnip. for RESEARCH. business research. don\'t ask.', done:'(she sniffs it once and has to sit down.) ...research complete.'},
+  {id:'g_pump',  from:'old',    type:'bring', item:'pump_4', reward:6, needGarden:true,
+   ask:'i\'d like a pumpkin, dear. the house gets lonely when it\'s cold.', done:'oh, look at that face. the house is going to be thrilled.'},
+  {id:'g_moon',  from:'nine',   type:'bring', item:'moonf_4',reward:6, needGarden:true,
+   ask:'there\'s a flower that only opens at night. i\'d like one. for the window.', done:'...it\'s open. it\'s night and it\'s open. like me. thank you.'},
+  {id:'g_berry', from:'mail',   type:'bring', item:'berry_4',reward:3, needGarden:true,
+   ask:'i used to eat strawberries on the route. a long time ago. if you ever grow some...', done:'...they taste the same. i didn\'t think they would. thank you.'}
 ];
 
 // LIGHTING THE LAMPS WITH BRAM (street, at dusk, once a day)
@@ -1008,7 +1046,21 @@ const ITEMS = {
   lost_pencil: {name:'a chewed pencil', sprite:'pencil', price:0, lost:true, to:'mail', desc:'Found by the stump at the far end. There are tooth marks on it. Small, polite ones.'},
   lost_book:   {name:'a small worn book',      sprite:'book1',    price:0, lost:true, to:'old',    desc:'"MINE — N.O." The last page is the most worn.'},
   lost_mouse:  {name:'a toy mouse (display model)', sprite:'mouse', price:0, lost:true, to:'kit',  desc:'It squeaked once. It won\'t squeak again for you. It knows you\'re not Bean.'},
+  lost_pen:    {name:'a pen that belongs to the clock', sprite:'pen', price:0, lost:true, to:'keeper', desc:'"PROPERTY OF THE CLOCK." The cap has been chewed. Nervously.'},
   lost_notebook:{name:'a notebook with a ribbon', sprite:'notebook', price:0, lost:true, to:'nine', desc:'"things i saw today." You haven\'t read past the first page. It doesn\'t feel like yours to read.'},
+  // garden: seeds (sold by Bean) and what you grow (crop:true, sell = what Bean pays)
+  seed_berry: {name:'strawberry seeds',  sprite:'berry_0', price:2, seed:'berry', desc:'Plant them in the square. Water them. Wait. Water again.'},
+  seed_tea:   {name:'tea seeds',         sprite:'tea_0',   price:3, seed:'tea',   desc:'Plant them in the square. Tea takes its time.'},
+  seed_nip:   {name:'catnip seeds',      sprite:'nip_0',   price:2, seed:'nip',   desc:'Plant them in the square. Every cat on the street will know.'},
+  seed_pump:  {name:'pumpkin seeds',     sprite:'pump_0',  price:4, seed:'pump',  desc:'Plant them in the square. Pumpkins are slow. And a little mean.'},
+  seed_bell:  {name:'bellflower seeds',  sprite:'bell_0',  price:3, seed:'bell',  desc:'Plant them in the square. The bells look like tiny lamps.'},
+  seed_moonf: {name:'moonflower seeds',  sprite:'moonf_0', price:4, seed:'moonf', desc:'Plant them in the square. They open at night.'},
+  berry_4: {name:'a strawberry',          sprite:'berry_4', price:0, crop:true, sell:2, desc:'You grew this. It has a face. Try not to think about it.'},
+  tea_4:   {name:'a bundle of tea leaves', sprite:'tea_4',  price:0, crop:true, sell:5, desc:'From your own tea plant. Smells like a quiet morning. It\'s looking at you.'},
+  nip_4:   {name:'a bag of catnip',       sprite:'nip_4',   price:0, crop:true, sell:3, desc:'Folded shut, for everyone\'s safety. Every cat on the street can smell it anyway.'},
+  pump_4:  {name:'a pumpkin',             sprite:'pump_4',  price:0, crop:true, sell:8, desc:'It grew up mean. It\'s fine. It\'s a pumpkin.'},
+  bell_4:  {name:'a potted bellflower',   sprite:'bell_4',  price:0, crop:true, pot:true, sell:6, desc:'The bells look a little like lamps. Someone on the street would like this.'},
+  moonf_4: {name:'a potted moonflower',   sprite:'moonf_4', price:0, crop:true, pot:true, sell:7, desc:'It only really opens at night. Someone on the street would like this.'},
   // KEEPSAKES: things the cats give YOU. never sold. (keep:true, from: who gave it)
   bram_bulb:  {name:'a burnt-out bulb',          sprite:'bulb',     price:0, keep:true, from:'lamp',   desc:'From lamp three. Bram says it\'s "retired." It\'s still a little warm.'},
   bram_leaf:  {name:'the leaf from Bram\'s head', sprite:'leaf',     price:0, keep:true, from:'lamp',   desc:'It was on his head all afternoon. He never noticed. Now it\'s yours.'},
@@ -1106,10 +1158,10 @@ const LOST = [
   {id:'lost_gear',   owner:'keeper', sprite:'gear',     place:'street', x:628, layers:['morning','afternoon','dusk'],
    found:'A gear, lying in the road. It\'s still ticking.',
    back:'MY GEAR! that\'s the one that holds up wednesday! thank you thank you thank you!'},
-  {id:'lost_letter', owner:'mail',   sprite:'letter',   place:'square', x:215, layers:['morning','afternoon','dusk'],
+  {id:'lost_letter', owner:'mail',   sprite:'letter',   place:'square', x:56, layers:['morning','afternoon','dusk'],
    found:'A letter, stuck in a bush. The wind had it for a while.',
    back:'oh. that one got away from me. thank you. it\'s for nan ottie. or the house. same thing.'},
-  {id:'lost_cup',    owner:'old',    sprite:'yarn',     place:'square', x:690, layers:['morning','afternoon','dusk','night'],
+  {id:'lost_cup',    owner:'old',    sprite:'yarn',     place:'square', x:590, layers:['morning','afternoon','dusk','night'],
    found:'A teacup, left on the edge of the fountain. Still warm.',
    back:'there it is. i put it down sometime around spring. thank you, dear.'},
   {id:'lost_bulb',   owner:'lamp',   sprite:'bulb',     place:'street', x:380, layers:['morning','afternoon'],
@@ -1124,12 +1176,15 @@ const LOST = [
   {id:'lost_pencil', owner:'mail',   sprite:'pencil_ground', place:'far', x:640, w:46, layers:['morning','afternoon','dusk'],
    found:'A pencil in the grass near the stump. The end has been chewed a little. Politely.',
    back:'...my pencil. nobody ever finds it. you found it. i don\'t know what to do with my face right now.'},
-  {id:'lost_book',   owner:'old',    sprite:'book1',    place:'square', x:215, w:50, layers:['morning','afternoon'],
+  {id:'lost_book',   owner:'old',    sprite:'book1',    place:'square', x:56, w:50, layers:['morning','afternoon'],
    found:'A small book, face down in the grass. The title has worn off. Inside it says "MINE — N.O."',
    back:'my book! i read the last page first, dear. i like to know if it ends well. it does. ...thank you.'},
   {id:'lost_mouse',  owner:'kit',    sprite:'mouse',    place:'street', x:628, layers:['dusk','night'],
    found:'A toy mouse in the road. It squeaks once when you pick it up. Only once.',
    back:'my DISPLAY MODEL. it\'s not for sale. it\'s the one i squeak to test the others.'},
+  {id:'lost_pen',    owner:'keeper', sprite:'pen_ground', place:'square', x:56, w:52, layers:['morning','afternoon','dusk'],
+   found:'A pen in the grass. On the side, in tiny letters: "PROPERTY OF THE CLOCK."',
+   back:'MY PEN! i write down all the times with this! i\'ve been writing them in my head! my head is FULL!'},
   {id:'lost_notebook', owner:'nine', sprite:'notebook', place:'far',    x:330, layers:['morning','afternoon','dusk'],
    found:'A notebook tied with a ribbon. The first page says "things i saw today." Then nothing for a long time. Then a drawing of a white cat.',
    back:'...you read the first page. that\'s alright. that page was the brave one.'}
@@ -1501,6 +1556,91 @@ const SOUND = {
   blipVol: .05, windVol: .035, rainVol: .07, cricketVol: .02
 };
 
+// THE GARDEN (in the square). plants grow one stage each time you water them and wait `hours` real hours.
+// they never wilt or die if you're away. sprites: <id>_0 seed, _1 _2 _3 growing (3 = ready), _4 what you pick.
+const GARDEN = {
+  place:'square',
+  beds:[{s:'dirt_a', x:185, k:.6, bottom:456}, {s:'dirt_b', x:608, k:.7, bottom:456}],
+  plots:[207, 253, 634, 684, 734],     // middle of each plot (scene units, the scene is 1000 wide)
+  ground:446,                          // where plants stand
+  can:{x:132, k:.3, bottom:462},
+  freeSeed:'seed_berry',
+  freeText:'(there\'s a little paper packet tucked under the edge of the dirt. strawberry seeds. someone wanted this garden used.)',
+  canText:'(a watering can. it looks very happy to be here.)'
+};
+const PLANTS = {
+  berry: {name:'strawberries', k:.42, hours:3, yield:2, crop:'berry_4'},
+  tea:   {name:'tea',          k:.42, hours:4, yield:1, crop:'tea_4'},
+  nip:   {name:'catnip',       k:.48, hours:2, yield:1, crop:'nip_4'},
+  pump:  {name:'pumpkin',      k:.46, hours:6, yield:1, crop:'pump_4'},
+  bell:  {name:'bellflowers',  k:.42, hours:4, yield:1, crop:'bell_4'},
+  moonf: {name:'moonflowers',  k:.4,  hours:5, yield:1, crop:'moonf_4'}
+};
+const SEEDS_IN_SHOP = 2;   // Bean always has this many kinds of seeds (different each day)
+// garden things the cats like (added to their usual likes). catnip is its own thing (CATNIP below).
+const GARDEN_LIKES = {
+  lamp:{love:['bell_4'], like:['tea_4']}, keeper:{love:['tea_4'], like:['berry_4']}, mail:{love:['berry_4'], like:['tea_4']},
+  old:{love:['pump_4'], like:['tea_4','bell_4']}, kit:{love:['berry_4'], like:['pump_4']}, noon:{love:['bell_4'], like:['berry_4']}, nine:{love:['moonf_4'], like:['tea_4']}
+};
+// what happens when you give a cat catnip
+const CATNIP = {
+  lamp:  '(he sniffs it. his ears go flat. then he lies down in the road and stares at the sky.) ...this is fine. the lamps are so pretty.',
+  keeper:'OH. oh no. oh it\'s so GOOD. what time is it? doesn\'t matter! TIME ISN\'T REAL!',
+  mail:  '(he rolls onto his back right there in the road. a letter slides out of his bag. he doesn\'t notice. he doesn\'t care.)',
+  old:   'oh my. oh, i haven\'t had this since— (Nan Ottie giggles. Nan Ottie GIGGLES.) don\'t tell the house.',
+  kit:   'IS THIS FOR SALE. NO. IT\'S MINE. I\'M SELLING NOTHING. I\'M BUYING EVERYTHING. (she runs a full lap around the crate.)',
+  noon:  '(Noon rolls in it. then rolls in it again. then falls asleep in it, in the middle of the day.)',
+  nine:  '(Hollis takes one sniff and goes perfectly still for a very long time. then, very quietly:) ...wow.'
+};
+
+// MORE THINGS THE CATS SAY (added to their usual lines for that time of day)
+const EXTRA_TALK = {
+  lamp: {
+    afternoon:['(he mumbles something about wicks in his sleep. it sounds important.)', 'zzz... no, lamp three, you can\'t have a day off... zzz...', '(a butterfly lands on his nose. he doesn\'t wake up. he does sneeze.)'],
+    dusk:['first lamp\'s always the easiest. it wants to be lit. the others need convincing.', 'you\'re standing where the light\'s going to land. move left. ...perfect.', 'some nights i light them all and nobody walks by. i light them anyway. that\'s the job.'],
+    late:['it\'s quiet at this hour. the lamps hum. you can only hear it now.', 'i don\'t sleep at night. i sleep in the afternoon. it\'s a system. it works. mostly.', '(he taps the lamp post twice. it flickers once. he nods like they agreed on something.)']},
+  keeper: {
+    morning:['i was up at four! i meant to be up at five! i\'m ahead! that\'s never happened!', 'the stairs in the tower creak on the 9th step and the 140th step. i say good morning to both.', 'do you hear that? that\'s the clock thinking about ticking. it\'s very close.'],
+    afternoon:['i wound it so tight today it ticked twice in one second! don\'t tell anyone!', 'the clock face gets warm in the afternoon. i like to think it\'s blushing.', 'i\'m taking my lunch break! it started an hour ago! i\'m late for it!'],
+    dusk:['sitting is hard. my legs keep thinking there are more stairs.', 'the fountain keeps better time than the clock. don\'t tell the clock.', 'i like this part of the day. nothing needs winding. it all just... goes.']},
+  mail: {
+    morning:['every letter has a weight. not the paper. the other kind.', 'i sort them by how they feel. it\'s not a system. it\'s a feeling.', 'some mornings the bag is light and i don\'t know if that\'s good or bad.'],
+    afternoon:['halfway through the route. my feet know it before i do.', 'i always slow down at nan ottie\'s door. she always has something to say.', '(he stops, checks the same envelope twice, and puts it back in the exact same spot.)'],
+    late:['nobody else walks this part of the route. i don\'t mind. it\'s quiet.', 'the door at number nine is always a little open. i never go in. i just leave the letters.', 'at this hour, the street sounds like it\'s holding its breath.']},
+  old: {
+    morning:['the house creaked "good morning" at me. it doesn\'t usually bother.', 'i\'ve seen a lot of mornings, dear. this one\'s doing well.', 'tea\'s on. it\'s always on. i stopped turning it off years ago.'],
+    afternoon:['sit a minute. you young things are always going somewhere.', 'my hat\'s older than the clock tower. don\'t tell pim. he gets competitive.', 'the house is napping. so am i, a little. with my eyes open. it\'s a skill.'],
+    dusk:['the lamps come on, and the house settles. you can hear it, if you\'re quiet.', 'i used to light the lamps, you know. before bram. before a lot of things.', 'dusk is when the street remembers things. you can feel it, dear.']},
+  kit: {
+    morning:['i\'m doing MARKET RESEARCH. that means sitting here. it\'s very hard work.', 'today\'s forecast: SALES. lots of them. possibly.', 'i counted the pebbles in the square. it\'s inventory. i might sell them. i might not.'],
+    afternoon:['welcome to BEAN\'S. the only shop. the best shop. the shop.', 'i don\'t do refunds. i don\'t do exchanges. i do vibes.', 'if you buy two things, you get... two things. that\'s the deal.'],
+    dusk:['closing time. i\'m counting buttons. please be quiet. ...one, two, NO WAIT.', 'tomorrow i\'m going to sell something BIG. i don\'t know what yet.', 'the crate is tired. i can tell. it\'s been a long day for both of us.']},
+  noon: {
+    morning:['the sun\'s coming! i can feel it on my ears first!', 'good morning! is it a good morning? i think it\'s a great morning!', 'i always wake up so fast. like someone flipped me on.'],
+    afternoon:['the fountain makes little rainbows if you sit right here! right... here!', 'i\'m soaking up as much sun as i can! so i have some saved for later!', 'everything is warm! the stone, the water, me!'],
+    dusk:['the light\'s getting all orange and slow... i\'m getting all orange and slow...', '(Noon yawns so wide their whole face disappears for a second.)', 'the window\'s already lit. somebody\'s home. somebody\'s always home.']},
+  nine: {
+    night:['the window is warmer than it looks.', 'you can come by. i don\'t mind. i mind most things. not this.', 'the lamps make little islands of light. i like the dark parts in between.'],
+    late:['this is the best hour. nothing is pretending.', 'the door behind me opens sometimes. i don\'t look. it\'s polite.', 'if you listen, the street breathes. slowly. like it\'s asleep and dreaming of us.']}
+};
+// a second reply for when you send a cat the same kind of letter again
+const REPLIES_AGAIN = {
+  lamp:  {hello:'another letter. you\'re persistent.\n\n...hi again.\n— bram', thanks:'you said thanks already. ...fine. you\'re welcome twice.\n— bram',
+          question:'one more thing nobody knows: i named all the lamps. lamp three is the only one that answers to it.\n— bram', mean:'again? okay. noted twice.\n— bram'},
+  keeper:{hello:'ANOTHER ONE! i\'m keeping them in the tower! there\'s a whole drawer now!\n— pim', thanks:'you thanked me AGAIN? i\'m going to have to wind the clock with joy!\n— pim',
+          question:'okay one more secret: i\'m afraid of the 100th step. it\'s a normal step. i just don\'t trust it.\n— pim', mean:'...this one hurt more than the first one. i think that\'s how it works.\n— pim'},
+  mail:  {hello:'two letters from the same person. i don\'t get that often.\n\nthank you.\n— marlow', thanks:'you keep thanking me. i keep not knowing what to say. ...thank you back.\n— marlow',
+          question:'another one: i don\'t know who writes most of the letters i carry. i just know they get there.\n— marlow', mean:'i carried this one around the whole route before i read it. i should have kept carrying it.\n— marlow'},
+  old:   {hello:'hello again, dear. the house read this one over my shoulder. it says hello too.\n— nan ottie', thanks:'you already thanked me, dear. but i\'ll take it. thanks keep.\n— nan ottie',
+          question:'another, then: there were never ten houses. there were eleven. but that\'s for another day.\n— nan ottie', mean:'twice, dear? you must be having a week. the step\'s still open.\n— nan ottie'},
+  kit:   {hello:'HI AGAIN. this is your second letter. you\'re a regular now. regulars get NOTHING. but you\'re a regular.\n— bean', thanks:'another thanks?? i\'m making a wall. a THANK YOU wall.\n— bean',
+          question:'fine. another secret. i\'ve never sold the bucket of fog. i keep putting it out. nobody buys it. i think it likes it here.\n— bean', mean:'second one?? i\'m raising your prices. ALL of them.\n— bean'},
+  noon:  {hello:'ANOTHER ONE!!! i put this one in the sun next to the first one! they\'re friends now!\n— noon', thanks:'thank you for the thank you! now we\'re even! or i owe you! i\'ll pay you in sun!\n— noon',
+          question:'another secret: sometimes i pretend the lit window is the sun. a little night sun. just for me.\n— noon', mean:'oh. again.\n\ni\'ll sit somewhere else for a bit.\n— noon'},
+  nine:  {hello:'...you wrote again.\n\ni read it twice again.\n— h.', thanks:'...you\'re welcome. again.\n— h.',
+          question:'another: i think the window is lit for someone. i don\'t know who. i keep it lit anyway.\n— h.', mean:'...that\'s alright. you came back to say it. that\'s still coming back.\n— h.'}
+};
+
 // CATS GIVING YOU THINGS. once they like you a bit, a cat might hand you something when you say hi.
 // at most one gift a day on the whole street, and each cat waits a few days before giving again.
 const GIFT_RULES = { minFriend:4, chance:.3, gapDays:3 };
@@ -1533,7 +1673,7 @@ const WEATHER_BY_SEASON = {
 };
 
 /* ================= SCENE: your drawings ================= */
-const SPR = {"house1": [384, 397, 359, 0.5], "house2": [286, 319, 310, 0.5], "house3": [437, 329, 315, 0.5], "house4": [328, 248, 239, 0.5], "tower": [259, 500, 489, 0.5], "lamp1": [86, 269, 263, 0.5], "lamp2": [124, 247, 241, 0.5], "board": [273, 232, 226, 0.5], "cat_stand": [139, 155, 148, 0.62], "cat_sit": [93, 121, 99, 0.6], "moon_cat": [126, 191, 185, 0.5], "moon_face": [159, 155, 149, 0.5], "sun": [262, 242, 236, 0.5], "cloud1": [454, 104, 98, 0.5], "cloud2": [468, 126, 120, 0.5], "cloud3": [419, 102, 96, 0.5], "crate": [171, 161, 155, 0.5], "box_bars": [147, 136, 130, 0.5], "bench": [240, 144, 138, 0.5], "plant": [101, 197, 191, 0.5], "flowerpot": [70, 112, 106, 0.5], "mailbox_post": [85, 178, 172, 0.5], "mailbox_wall": [117, 172, 166, 0.5], "dropbox": [117, 146, 140, 0.5], "jar": [76, 116, 110, 0.5], "books_stack": [126, 75, 69, 0.5], "books2": [86, 53, 47, 0.5], "book1": [90, 32, 26, 0.5], "notebook": [76, 94, 88, 0.5], "fence": [274, 167, 161, 0.5], "paper_wide": [131, 84, 78, 0.5], "paper_big": [160, 128, 122, 0.5], "bubble_big": [138, 124, 118, 0.5], "bubble_a": [127, 76, 70, 0.5], "bubble_s": [89, 80, 74, 0.5], "lamp_stand": [127, 133, 126, 0.6], "lamp_pole": [164, 203, 197, 0.42], "lamp_sit": [118, 105, 98, 0.62], "zzz": [124, 120, 114, 0.5], "cat_eyes": [119, 152, 145, 0.55], "keeper": [160, 150, 143, 0.59], "mail": [147, 178, 153, 0.64], "oldcat": [159, 164, 157, 0.63], "kitten": [102, 106, 99, 0.51], "envelope": [90, 61, 55, 0.5], "letter": [85, 102, 96, 0.5], "pencils": [67, 107, 101, 0.5], "house9": [424, 392, 386, 0.5], "fountain": [187, 197, 191, 0.5], "tree_apple": [188, 261, 255, 0.5], "tree_round": [167, 220, 214, 0.5], "pine1": [186, 214, 208, 0.5], "pine2": [119, 230, 224, 0.5], "stump": [167, 65, 59, 0.5], "bush1": [50, 34, 28, 0.5], "bush2": [54, 38, 32, 0.5], "plant2": [41, 43, 37, 0.5], "flower": [52, 44, 38, 0.5], "basket": [101, 80, 74, 0.5], "signpost": [105, 134, 128, 0.5], "sign9": [113, 120, 114, 0.5], "rock": [56, 38, 32, 0.5], "boot": [63, 62, 56, 0.5], "leaf": [41, 50, 44, 0.5], "bulb": [39, 51, 45, 0.5], "gear": [48, 47, 41, 0.5], "postcard": [67, 57, 51, 0.5], "yarn": [55, 40, 34, 0.5], "mouse": [81, 46, 40, 0.5], "cup": [43, 51, 45, 0.5], "bag": [64, 78, 72, 0.5], "bowl": [81, 78, 72, 0.5], "button": [51, 51, 45, 0.5], "button_small": [45, 31, 25, 0.5], "grass1": [84, 41, 35, 0.5], "grass2": [75, 39, 33, 0.5], "grass3": [94, 64, 58, 0.5], "grass4": [51, 33, 27, 0.5], "grass5": [42, 33, 27, 0.5], "pencil": [22, 75, 75, 0.5], "pencil_ground": [75, 22, 22, 0.5], "pen": [19, 95, 95, 0.5], "pen_ground": [95, 19, 19, 0.5]};
+const SPR = {"house1": [384, 397, 359, 0.5], "house2": [286, 319, 310, 0.5], "house3": [437, 329, 315, 0.5], "house4": [328, 248, 239, 0.5], "tower": [259, 500, 489, 0.5], "lamp1": [86, 269, 263, 0.5], "lamp2": [124, 247, 241, 0.5], "board": [273, 232, 226, 0.5], "cat_stand": [139, 155, 148, 0.62], "cat_sit": [93, 121, 99, 0.6], "moon_cat": [126, 191, 185, 0.5], "moon_face": [159, 155, 149, 0.5], "sun": [262, 242, 236, 0.5], "cloud1": [454, 104, 98, 0.5], "cloud2": [468, 126, 120, 0.5], "cloud3": [419, 102, 96, 0.5], "crate": [171, 161, 155, 0.5], "box_bars": [147, 136, 130, 0.5], "bench": [240, 144, 138, 0.5], "plant": [101, 197, 191, 0.5], "flowerpot": [70, 112, 106, 0.5], "mailbox_post": [85, 178, 172, 0.5], "mailbox_wall": [117, 172, 166, 0.5], "dropbox": [117, 146, 140, 0.5], "jar": [76, 116, 110, 0.5], "books_stack": [126, 75, 69, 0.5], "books2": [86, 53, 47, 0.5], "book1": [90, 32, 26, 0.5], "notebook": [76, 94, 88, 0.5], "fence": [274, 167, 161, 0.5], "paper_wide": [131, 84, 78, 0.5], "paper_big": [160, 128, 122, 0.5], "bubble_big": [138, 124, 118, 0.5], "bubble_a": [127, 76, 70, 0.5], "bubble_s": [89, 80, 74, 0.5], "lamp_stand": [127, 133, 126, 0.6], "lamp_pole": [164, 203, 197, 0.42], "lamp_sit": [118, 105, 98, 0.62], "zzz": [124, 120, 114, 0.5], "cat_eyes": [119, 152, 145, 0.55], "keeper": [160, 150, 143, 0.59], "mail": [147, 178, 153, 0.64], "oldcat": [159, 164, 157, 0.63], "kitten": [102, 106, 99, 0.51], "envelope": [90, 61, 55, 0.5], "letter": [85, 102, 96, 0.5], "pencils": [67, 107, 101, 0.5], "house9": [424, 392, 386, 0.5], "fountain": [187, 197, 191, 0.5], "tree_apple": [188, 261, 255, 0.5], "tree_round": [167, 220, 214, 0.5], "pine1": [186, 214, 208, 0.5], "pine2": [119, 230, 224, 0.5], "stump": [167, 65, 59, 0.5], "bush1": [50, 34, 28, 0.5], "bush2": [54, 38, 32, 0.5], "plant2": [41, 43, 37, 0.5], "flower": [52, 44, 38, 0.5], "basket": [101, 80, 74, 0.5], "signpost": [105, 134, 128, 0.5], "sign9": [113, 120, 114, 0.5], "rock": [56, 38, 32, 0.5], "boot": [63, 62, 56, 0.5], "leaf": [41, 50, 44, 0.5], "bulb": [39, 51, 45, 0.5], "gear": [48, 47, 41, 0.5], "postcard": [67, 57, 51, 0.5], "yarn": [55, 40, 34, 0.5], "mouse": [81, 46, 40, 0.5], "cup": [43, 51, 45, 0.5], "bag": [64, 78, 72, 0.5], "bowl": [81, 78, 72, 0.5], "button": [51, 51, 45, 0.5], "button_small": [45, 31, 25, 0.5], "grass1": [84, 41, 35, 0.5], "grass2": [75, 39, 33, 0.5], "grass3": [94, 64, 58, 0.5], "grass4": [51, 33, 27, 0.5], "grass5": [42, 33, 27, 0.5], "can": [173, 108, 102, 0.5], "can_pour": [173, 108, 102, 0.5], "dirt_a": [144, 50, 44, 0.5], "dirt_b": [215, 48, 42, 0.5], "dirt_bits": [56, 25, 19, 0.5], "drops": [57, 78, 72, 0.5], "berry_0": [45, 54, 48, 0.5], "berry_1": [55, 88, 82, 0.5], "berry_2": [135, 130, 124, 0.5], "berry_3": [193, 122, 116, 0.5], "berry_4": [69, 98, 92, 0.5], "nip_0": [55, 50, 44, 0.5], "nip_1": [38, 34, 28, 0.5], "nip_2": [84, 93, 87, 0.5], "nip_3": [97, 140, 134, 0.5], "nip_4": [102, 76, 70, 0.5], "tea_0": [52, 56, 50, 0.5], "tea_1": [75, 81, 75, 0.5], "tea_2": [155, 140, 134, 0.5], "tea_3": [150, 102, 96, 0.5], "tea_4": [76, 72, 66, 0.5], "pump_0": [53, 76, 70, 0.5], "pump_1": [49, 54, 48, 0.5], "pump_2": [154, 116, 110, 0.5], "pump_3": [129, 124, 88, 0.5], "pump_4": [92, 84, 78, 0.5], "bell_0": [56, 56, 50, 0.5], "bell_1": [63, 72, 66, 0.5], "bell_2": [77, 103, 97, 0.5], "bell_3": [128, 209, 203, 0.5], "bell_4": [163, 179, 173, 0.5], "moonf_0": [48, 67, 61, 0.5], "moonf_1": [49, 63, 57, 0.5], "moonf_2": [79, 86, 80, 0.5], "moonf_3": [196, 190, 184, 0.5], "moonf_4": [101, 163, 157, 0.5], "pencil": [22, 75, 75, 0.5], "pencil_ground": [75, 22, 22, 0.5], "pen": [19, 95, 95, 0.5], "pen_ground": [95, 19, 19, 0.5]};
 const BASE = 390;
 // Each place: buildings (back row), lamps, decorations, ground colour, which window groups light up when.
 const PLACES = {
@@ -1543,8 +1683,8 @@ const PLACES = {
     lamps:[],
     decor:[
       {s:'pine2', x:180, k:.55, bottom:392}, {s:'tree_round', x:760, k:.7, bottom:394}, {s:'pine1', x:880, k:.55, bottom:396},
-      {s:'bush1', x:250, k:.7, bottom:420}, {s:'flower', x:300, k:.6, bottom:440}, {s:'bush2', x:560, k:.7, bottom:432},
-      {s:'flower', x:610, k:.5, bottom:462}, {s:'plant2', x:860, k:.7, bottom:450}, {s:'grass2', x:120, k:.5, bottom:466}, {s:'grass3', x:700, k:.45, bottom:470}
+      {s:'bush1', x:300, k:.7, bottom:418}, {s:'bush2', x:560, k:.7, bottom:432},
+      {s:'plant2', x:860, k:.7, bottom:450}, {s:'grass2', x:96, k:.5, bottom:466}, {s:'grass3', x:780, k:.45, bottom:472}
     ],
     lights:{morning:[], afternoon:[], dusk:['clock'], night:['clock'], late:['clock']},
     exits:[{to:'street', side:'right', label:'the street'}]
@@ -1586,7 +1726,7 @@ const PLACES = {
 // where a lost button can turn up: [place, x, y]
 const BUTTON_SPOTS = [['street',255,452],['street',372,462],['street',560,468],['street',880,470],['street',120,466],
   ['square',360,462],['square',540,456],['square',720,466],['square',230,440],['far',640,458],['far',200,466],['far',760,452]];
-const ORB = {morning:['sun',90,90,.42], afternoon:['sun',300,20,.42], dusk:['sun',830,250,.42], night:['moon_face',740,40,.55], late:['moon_cat',360,24,.6]};
+const ORB = {morning:['sun',90,90,.42], afternoon:['sun',300,20,.42], dusk:['sun',688,108,.42], night:['moon_face',740,40,.55], late:['moon_cat',360,24,.6]};
 const SKY_TINT = {morning:[1,.96,.92], afternoon:[1,1,1], dusk:[1,.85,.8], night:[.78,.8,.95], late:[.5,.82,.76]};
 const TINT = {morning:[1,.93,.88], afternoon:[1,1,1], dusk:[.9,.68,.78], night:[.38,.42,.72], late:[.22,.45,.43]};
 const CAT_SCALE = .75;
@@ -1732,6 +1872,7 @@ function placeBubble() {
 const buttonSvg = (x, y, kind) => { const n = kind || 'button', k = n === 'button' ? .55 : .6; return img(n, x - SPR[n][0]*k/2, y - SPR[n][1]*k/2, k); };
 
 function drawScene(L, wx) {
+  $('garden').innerHTML = mem.place === GARDEN.place ? drawGarden() : '';
   const pid = mem.place, P = PLACES[pid];
   const SP = specialToday();
   let [on, ox, oy, ok] = ORB[L]; if (SP === 'fullmoon' && (L === 'night' || L === 'late')) { on = 'moon_face'; ok = .8; ox = 700; oy = 20; }
@@ -1758,12 +1899,12 @@ function drawScene(L, wx) {
     if (metC(c)) markSeen(c, L);
   });
   $('char').innerHTML = cs;
-  $('mailflag').innerHTML = pid === 'street' && mailWaiting().length ? '<g class="hot bob" id="mailEnv" tabindex="0" role="button" aria-label="you have mail">' + img('envelope', 34, 322, .42) + '</g>' : '';
+  $('mailflag').innerHTML = pid === 'street' && mailWaiting().length ? '<g class="hot bob" id="mailEnv" tabindex="0" role="button" aria-label="you have mail"><rect x="14" y="300" width="74" height="64" fill="transparent"/>' + img('envelope', 34, 322, .42) + '</g>' : '';
   const sp = mem.spawn;
-  $('btn').innerHTML = sp && sp[0] === pid ? '<g class="hot" id="lostButton" tabindex="0" role="button" aria-label="a button">'+buttonSvg(sp[1], sp[2], sp[3])+'</g>' : '';
+  $('btn').innerHTML = sp && sp[0] === pid ? '<g class="hot" id="lostButton" tabindex="0" role="button" aria-label="a button"><circle cx="'+sp[1]+'" cy="'+sp[2]+'" r="34" fill="transparent"/>'+buttonSvg(sp[1], sp[2], sp[3])+'</g>' : '';
   const lt = lostToday();
   if (lt && lt.place === pid && lt.layers.includes(L)) { const w = lt.w || LOST_W, k = w / SPR[lt.sprite][0];
-    $('btn').innerHTML += '<g class="hot bob" id="lostThing" tabindex="0" role="button" aria-label="something on the ground"><ellipse cx="'+lt.x+'" cy="468" rx="'+(w*.45).toFixed(0)+'" ry="3" fill="rgba(0,0,0,.15)"/>' + atBottom(lt.sprite, lt.x - w/2, 468, k) + '</g>'; }
+    $('btn').innerHTML += '<g class="hot bob" id="lostThing" tabindex="0" role="button" aria-label="something on the ground"><rect x="'+(lt.x-38)+'" y="398" width="76" height="76" fill="transparent"/><ellipse cx="'+lt.x+'" cy="468" rx="'+(w*.45).toFixed(0)+'" ry="3" fill="rgba(0,0,0,.15)"/>' + atBottom(lt.sprite, lt.x - w/2, 468, k) + '</g>'; }
   let w = '';
   if (wx === 'rain') for (let i = 0; i < 90; i++) { const rx = hash(i+900)*1040, ry = hash(i+950)*470; w += '<line x1="'+rx.toFixed(0)+'" y1="'+ry.toFixed(0)+'" x2="'+(rx-6).toFixed(0)+'" y2="'+(ry+18).toFixed(0)+'" style="animation-delay:-'+(hash(i)*0.7).toFixed(2)+'s"/>'; }
   if (wx === 'snow') for (let i = 0; i < 70; i++) w += '<circle cx="'+(hash(i+900)*1000).toFixed(0)+'" cy="'+(hash(i+950)*470).toFixed(0)+'" r="'+(hash(i+990)*2+1.5).toFixed(1)+'" style="animation-delay:-'+(hash(i)*6).toFixed(2)+'s"/>';
@@ -1874,7 +2015,10 @@ const sfx = {
   tink:   () => tone(2200, .12, 'sine', .06, 0, 1800),
   noted:  () => { tone(523, .25, 'sine', .05); tone(784, .35, 'sine', .05, .12); },
   coin:   () => { tone(1500, .08, 'square', .03); tone(2000, .15, 'square', .025, .06); },
-  moon:   () => { tone(1046, 1.4, 'sine', .05); tone(1568, 1.2, 'sine', .025, .25); }
+  moon:   () => { tone(1046, 1.4, 'sine', .05); tone(1568, 1.2, 'sine', .025, .25); },
+  water:  () => { const c = ac(); if (!c || c.state !== 'running') return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+                  s.buffer = noiseBuf(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .1); g.gain.linearRampToValueAtTime(0, t + 1.1);
+                  s.connect(f); f.connect(g); g.connect(SFX.out); s.start(t); s.stop(t + 1.2); }
 };
 function voiceFor(who) {
   if (who === 'the moon cat') return SOUND.voices.moon;
@@ -1903,8 +2047,10 @@ function renderSoundBtn() { $('soundBtn').textContent = soundOn() ? '♪' : '♪
 
 /* ---------- buttons, shop, bag, gifts ---------- */
 function renderPurse() { $('purseN').textContent = mem.buttons; }
+function todaysSeeds() { const ks = Object.keys(ITEMS).filter(k => ITEMS[k].seed), out = []; let h = strHash(dayKey(now()) + 'seeds');
+  while (out.length < Math.min(SEEDS_IN_SHOP, ks.length)) { const k = ks[h % ks.length]; if (!out.includes(k)) out.push(k); h = (h * 1103515245 + 12345) >>> 0; } return out; }
 function todaysStock() {
-  const keys = Object.keys(ITEMS).filter(k => !ITEMS[k].special && !ITEMS[k].keep && !ITEMS[k].lost), out = [];
+  const keys = Object.keys(ITEMS).filter(k => !ITEMS[k].special && !ITEMS[k].keep && !ITEMS[k].lost && !ITEMS[k].seed && !ITEMS[k].crop), out = [];
   let h = strHash(dayKey(now()) + 'bean');
   while (out.length < Math.min(STOCK_SIZE, keys.length)) { const k = keys[h % keys.length]; if (!out.includes(k)) out.push(k); h = (h * 1103515245 + 12345) >>> 0; }
   return out;
@@ -1915,8 +2061,11 @@ function closePanel() { $('panel').hidden = true; }
 function openShop() {
   if (!beanAtShop()) { say('Crate', 'Bean isn\'t here. The shop is closed.', '', [440, 380]); return; }
   openPanel("BEAN'S", 'you have ' + mem.buttons + ' button' + (mem.buttons === 1 ? '' : 's') + '. no refunds.');
-  $('pgrid').innerHTML = todaysStock().map(k => { const it = ITEMS[k];
-    return '<button class="card" data-buy="'+k+'"><img src="art/'+it.sprite+'.png" alt=""><b>'+esc(it.name)+'</b><span>'+it.price+' button'+(it.price === 1 ? '' : 's')+'</span></button>'; }).join('');
+  const crops = Object.keys(mem.inv).filter(k => mem.inv[k] > 0 && ITEMS[k] && ITEMS[k].crop);
+  $('pgrid').innerHTML = todaysSeeds().concat(todaysStock()).map(k => { const it = ITEMS[k];
+    return '<button class="card" data-buy="'+k+'"><img src="art/'+it.sprite+'.png" alt=""><b>'+esc(it.name)+'</b><span>'+it.price+' button'+(it.price === 1 ? '' : 's')+'</span></button>'; }).join('') +
+    (crops.length ? '<p class="sellhead"><b>Bean buys what you grow:</b></p>' + crops.map(k => { const it = ITEMS[k];
+      return '<button class="card" data-sell="'+k+'"><img src="art/'+it.sprite+'.png" alt=""><b>'+esc(it.name)+' × '+mem.inv[k]+'</b><span>sell for '+it.sell+'</span></button>'; }).join('') : '');
 }
 function buy(k) {
   const it = ITEMS[k];
@@ -1943,6 +2092,7 @@ function openBag(tab, sel) {
   const near = CHARS.filter(c => { const s = sched(c, L); return s && s.here && placeOf(s) === mem.place; });
   $('pgrid').innerHTML = tabs() + '<div class="detail"><img src="art/'+it.sprite+'.png" alt=""><div><b>'+esc(it.name)+'</b> × '+mem.inv[sel]+'<p>'+esc(it.desc)+'</p>' +
     (near.length ? '<p>give it to:</p>' + near.map(c => '<button class="btn" data-give="'+c.id+'" data-item="'+sel+'">'+esc(nameOf(c))+'</button>').join(' ') : '<p><i>nobody is around here to give it to.</i></p>') +
+    (it.seed ? '<p><i>plant them in the square.</i></p>' : '') +
     '<p><button class="btn" data-back="1">back</button></p></div></div>';
 }
 function showLetters(sel) {
@@ -2005,6 +2155,8 @@ function give(cid, k) {
     say(nameOf(c), l ? l.back : 'thank you.', '(+1 button)', c._anchor); showProfile(c); return;
   }
   if (item && item.keep && item.from === cid) { closePanel(); say(nameOf(c), GIFT_BACK, '', c._anchor); return; }
+  if (k === 'nip_4' && CATNIP[cid]) { mem.inv[k]--; checkFavors('bring', cid, k); mem.friend[c.id] = fp(c) + 4; bumpMood(c.id, 3); noteJ('catnip'); checkFriendLetters(c); save(); closePanel();
+    say(nameOf(c), CATNIP[cid], '(they REALLY like it)', c._anchor); showProfile(c); return; }
   mem.inv[k]--; const lk = c.likes || {};
   checkFavors('bring', cid, k);
   const kind = (lk.love || []).includes(k) ? 'love' : (lk.like || []).includes(k) ? 'like' : 'meh';
@@ -2028,6 +2180,7 @@ function lostToday() {
 }
 function pickLost() {
   const l = lostToday(); if (!l) return;
+  { const el = $('lostThing'); if (el) flyToBag(el.getBoundingClientRect(), (ITEMS[l.id] || {}).sprite || l.sprite); }
   mem.lost[l.id] = dayKey(now()) + daySalt; mem.inv[l.id] = (mem.inv[l.id] || 0) + 1; save(); sfx.found();
   say('you found something', l.found, '(it\'s in my stuff. someone must be missing it.)', [l.x, 430]);
   render(false, true);
@@ -2035,6 +2188,7 @@ function pickLost() {
 
 function collectButton() {
   const sp = mem.spawn; if (!sp) return;
+  { const el = $('lostButton'); if (el) flyToBag(el.getBoundingClientRect(), sp[3] || 'button', 'purse'); }
   if (sp[3] === 'button_small') noteJ('small_button');
   mem.buttons++; mem.spawn = null; save(); renderPurse(); sfx.plink();
   say('you found a button!', pick(['It was stuck in a crack.','It was just lying there, like it was waiting.','It\'s a little warm.','Somebody will miss this. Probably Bean.']), 'buttons: ' + mem.buttons, [sp[1], sp[2] - 12]);
@@ -2067,8 +2221,8 @@ const favDay = () => fakeHour >= 0 ? dayKey(now()) : dayKey(new Date(now().getTi
 function todaysFavors() {
   const day = favDay(); mem.fav = mem.fav || {};
   if (mem.fav.day !== day) {
-    let h = strHash(day + 'favors'); const ids = [];
-    while (ids.length < Math.min(FAVORS_PER_DAY, FAVORS.length)) { const f = FAVORS[h % FAVORS.length]; if (!ids.includes(f.id) && !ids.some(x => FAVORS.find(y => y.id === x).from === f.from)) ids.push(f.id); h = (h * 1103515245 + 12345) >>> 0; }
+    let h = strHash(day + 'favors'); const ids = [], pool = FAVORS.filter(f => !f.needGarden || ((mem.garden || {}).harvests > 0));
+    while (ids.length < Math.min(FAVORS_PER_DAY, pool.length)) { const f = pool[h % pool.length]; if (!ids.includes(f.id) && !ids.some(x => pool.find(y => y.id === x).from === f.from)) ids.push(f.id); h = (h * 1103515245 + 12345) >>> 0; }
     mem.fav = {day, ids, done:[], thanks:[], given:[], accepted:[], declined:[]};
     save();
   }
@@ -2186,7 +2340,7 @@ function choose(k) {
   else if (k.startsWith('o:')) { const o = byId(k.slice(2)), pp = pairWith(c, o), st = pp ? stageOf(pp) : 'normal';
     ans = st !== 'normal' && pp.opinions[c.id][st] ? pp.opinions[c.id][st] : (ch.opinions || {})[o.id] || ch.opinionDefault;
     if (nhStep() === 3 && ((c.id === 'noon' && o.id === 'nine') || (c.id === 'nine' && o.id === 'noon'))) ans = NH.after[c.id].opinion; }
-  else { const t = ch.topics.find(x => 't:' + x.id === k); if (!t) return; ans = topicAnswer(c, t, L);
+  else { const t = ch.topics.find(x => 't:' + x.id === k); if (!t) return; ans = t.afterMeeting && nhStep() === 3 ? t.afterMeeting : topicAnswer(c, t, L);
     if (ans && !t.special) { mem.learned = mem.learned || {}; (mem.learned[c.id] = mem.learned[c.id] || {})[t.id] = {ask: t.ask, ans}; storyTopic(c, t.id); } }
   const asked = cv.asked.concat(k.replace(/^t:/, ''));
   if (ans === null) return;
@@ -2501,7 +2655,8 @@ function stopScene() { if (!scene) return; clearTimeout(scene.t); scene = null; 
 
 /* ---------- writing letters ---------- */
 // reply letters are made from WRITE.replies. a second reply of the same kind gets an id like r_lamp_hello~2.
-CHARS.forEach(c => WRITE.kinds.forEach(k => { const t = (WRITE.replies[c.id] || {})[k.id]; if (t) LETTERS['r_' + c.id + '_' + k.id] = {from: c.secretName || c.name, text: t}; }));
+CHARS.forEach(c => WRITE.kinds.forEach(k => { const t = (WRITE.replies[c.id] || {})[k.id], t2 = (REPLIES_AGAIN[c.id] || {})[k.id];
+  if (t) LETTERS['r_' + c.id + '_' + k.id] = {from: c.secretName || c.name, text: t}; if (t2) LETTERS['r2_' + c.id + '_' + k.id] = {from: c.secretName || c.name, text: t2}; }));
 const aliasLetter = id => { if (!LETTERS[id] && id.includes('~') && LETTERS[id.split('~')[0]]) LETTERS[id] = LETTERS[id.split('~')[0]]; };
 mem.mail.got.forEach(aliasLetter); mem.mail.queue.forEach(q => aliasLetter(q.id));
 function showWriter(to) {
@@ -2516,7 +2671,10 @@ function sendLetter(to, kid) {
   const c = byId(to), k = WRITE.kinds.find(x => x.id === kid); if (!c || !k || mem.mail.wroteDay === dayKey(now())) return;
   mem.mail.wroteDay = dayKey(now());
   mem.friend[c.id] = Math.max(1, fp(c) + k.friend); bumpMood(c.id, k.mean ? (WRITE.meanMood[c.id] || -1) : k.mood);
-  let id = 'r_' + c.id + '_' + kid, n = 2; while (mem.mail.got.includes(id) || mem.mail.queue.some(q => q.id === id)) id = 'r_' + c.id + '_' + kid + '~' + n++;
+  // first letter of a kind gets the first reply, the second gets the second reply, then they take turns
+  const sent = (mem.mail.sent = mem.mail.sent || {}), key = c.id + '_' + kid; sent[key] = (sent[key] || 0) + 1;
+  const base = (sent[key] % 2 === 0 && LETTERS['r2_' + key] ? 'r2_' : 'r_') + key;
+  let id = base, n = 2; while (mem.mail.got.includes(id) || mem.mail.queue.some(q => q.id === id)) id = base + '~' + n++;
   aliasLetter(id); queueLetter(id, 1); noteJ('wrote_letter'); save();
   openPanel('letter sent', WRITE.posted); $('pgrid').innerHTML = tabs() + '<p><button class="btn" data-tab="letters">back to letters</button></p>';
 }
@@ -2544,6 +2702,89 @@ function storyLook(id, L) {   // returns story text if looking at this thing is 
   return null;
 }
 function storyTopic(c, tid) { for (const sid in STORIES) { const st = storyStep(sid); if (st && st.type === 'topic' && st.cat === c.id && st.topic === tid) storyDone(sid); } }
+
+CHARS.forEach(c => { const g = GARDEN_LIKES[c.id]; if (!g) return; c.likes = c.likes || {}; ['love','like'].forEach(k => { c.likes[k] = (c.likes[k] || []).concat(g[k] || []); }); });
+// potted flowers used to be put out in town; hand back any that were
+if (mem.pots && mem.pots.length) { mem.pots.forEach(p => { mem.inv[p.item] = (mem.inv[p.item] || 0) + 1; }); mem.pots = []; save(); }
+CHARS.forEach(c => { const x = EXTRA_TALK[c.id]; if (!x) return; c.talk = c.talk || {}; for (const L in x) c.talk[L] = (c.talk[L] || []).concat(x[L]); });
+/* ---------- the garden ---------- */
+function gardenState() { mem.garden = mem.garden || {plots: GARDEN.plots.map(() => null), harvests: 0}; return mem.garden; }
+function growGarden() {   // a watered plant grows one stage once its hours have passed
+  const g = gardenState(); let changed = false;
+  g.plots.forEach(pl => { if (!pl || pl.st >= 3 || !pl.wet) return; if (Date.now() - pl.wet >= PLANTS[pl.p].hours * 36e5) { pl.st++; pl.wet = 0; changed = true; } });
+  if (changed) save();
+}
+const plotAt = i => [GARDEN.plots[i], GARDEN.ground - 60];
+// a little twinkle over a plant that's ready to pick
+const sparkle = (x, y, delay) => '<g class="twinkle" style="animation-delay:' + delay + 's"><path d="M' + x + ' ' + (y - 7) + ' Q' + (x + 1.5) + ' ' + (y - 1.5) + ' ' + (x + 7) + ' ' + y + ' Q' + (x + 1.5) + ' ' + (y + 1.5) + ' ' + x + ' ' + (y + 7) + ' Q' + (x - 1.5) + ' ' + (y + 1.5) + ' ' + (x - 7) + ' ' + y + ' Q' + (x - 1.5) + ' ' + (y - 1.5) + ' ' + x + ' ' + (y - 7) + 'Z" fill="#fff4c2" stroke="#2a2118" stroke-width="1.4" stroke-linejoin="round"/></g>';
+function drawGarden() {
+  growGarden(); const g = gardenState();
+  let h = GARDEN.beds.map(b => atBottom(b.s, b.x, b.bottom, b.k)).join('');
+  h += '<g class="hot" id="gcan" tabindex="0" role="button" aria-label="watering can">' + atBottom('can', GARDEN.can.x, GARDEN.can.bottom, GARDEN.can.k) + '</g>';
+  GARDEN.plots.forEach((x, i) => {
+    const pl = g.plots[i]; let inner = '<rect x="' + (x - 24) + '" y="' + (GARDEN.ground - 95) + '" width="48" height="108" fill="transparent"/>';
+    if (pl) {
+      const P = PLANTS[pl.p], sp = pl.p + '_' + pl.st, w = SPR[sp][0] * P.k;
+      if (pl.wet) inner += '<ellipse cx="' + x + '" cy="' + (GARDEN.ground + 2) + '" rx="22" ry="5" fill="rgba(70,45,25,.28)"/>';
+      inner += atBottom(sp, x - w / 2, GARDEN.ground + 4, P.k);
+      const top = GARDEN.ground - SPR[sp][1] * P.k - 6;
+      if (pl.st >= 3) inner += sparkle(x + 14, top + 14, 0) + sparkle(x - 12, top + 26, .7);
+      else if (!pl.wet) { const dw = SPR.drops[0] * .32; inner += '<g class="bob">' + atBottom('drops', x - dw / 2, top, .32) + '</g>'; }
+    }
+    h += '<g class="hot" data-plot="' + i + '" tabindex="0" role="button" aria-label="garden plot">' + inner + '</g>';
+  });
+  return h;
+}
+function plotClick(i) {
+  growGarden(); const g = gardenState(), pl = g.plots[i], at = plotAt(i);
+  if (!pl) {
+    const seeds = Object.keys(mem.inv).filter(k => mem.inv[k] > 0 && ITEMS[k] && ITEMS[k].seed);
+    if (!seeds.length && !g.freeGiven) { g.freeGiven = true; mem.inv[GARDEN.freeSeed] = (mem.inv[GARDEN.freeSeed] || 0) + 1; save(); sfx.found(); say('the garden', GARDEN.freeText, '(click the plot again to plant them)', at); return; }
+    if (!seeds.length) { say('the garden', 'an empty plot. you don\'t have any seeds. Bean sells them at the crate in the afternoon.', '', at); return; }
+    openPanel('plant something', 'which seeds?');
+    $('pgrid').innerHTML = seeds.map(k => '<button class="card" data-plant="' + i + ':' + k + '"><img src="art/' + ITEMS[k].sprite + '.png" alt=""><b>' + esc(ITEMS[k].name) + '</b><span>× ' + mem.inv[k] + '</span></button>').join('');
+    return;
+  }
+  const P = PLANTS[pl.p];
+  if (pl.st >= 3) {
+    const el = document.querySelector('#garden [data-plot="' + i + '"]'), from = el && el.getBoundingClientRect();   // measure before the garden redraws
+    for (let n = 0; n < P.yield; n++) setTimeout(() => flyToBag(from, P.crop), n * 220);
+    mem.inv[P.crop] = (mem.inv[P.crop] || 0) + P.yield; g.plots[i] = null; g.harvests = (g.harvests || 0) + 1; save(); sfx.found(); noteJ('harvest');
+    say('the garden', '(you pick ' + (P.yield > 1 ? P.yield + ' of them: ' : '') + ITEMS[P.crop].name + '. the plot is ready for something new.)', '(it\'s in my stuff)', at); render(false, true); return;
+  }
+  if (!pl.wet) { pl.wet = Date.now(); save(); waterFx(i); say('the garden', '(you water the ' + P.name + '.)', 'come back in about ' + P.hours + ' hour' + (P.hours === 1 ? '' : 's'), at); return; }
+  const left = Math.max(1, Math.ceil((P.hours * 36e5 - (Date.now() - pl.wet)) / 36e5));
+  say('the garden', pick(['(the ' + P.name + ' are growing. you can almost see it.)', '(the dirt is still damp. the ' + P.name + ' are busy.)', '(the ' + P.name + ' don\'t need anything right now.)']), 'about ' + left + ' more hour' + (left === 1 ? '' : 's'), at);
+}
+// the crop pops out of the plant and flies into the bag button
+function flyToBag(r, sprite, target) {
+  const bag = $(target || 'bagBtn'); if (!r || !r.width || !bag) return;
+  const t = bag.getBoundingClientRect(), size = Math.max(34, Math.min(56, r.width * .9));
+  const x0 = r.left + r.width / 2, y0 = r.top + r.height * .35;
+  const im = document.createElement('img'); im.src = 'art/' + sprite + '.png'; im.alt = ''; im.className = 'flyitem';
+  im.style.left = (x0 - size / 2) + 'px'; im.style.top = (y0 - size / 2) + 'px'; im.style.width = size + 'px';
+  document.body.appendChild(im);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    im.style.transform = 'translate(' + (t.left + t.width / 2 - x0) + 'px,' + (t.top + t.height / 2 - y0) + 'px) scale(.4)'; im.style.opacity = '.9'; }));
+  setTimeout(() => { im.remove(); bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump'); }, 950);
+}
+function plantSeed(i, k) {
+  const g = gardenState(); if (g.plots[i] || !mem.inv[k] || !ITEMS[k].seed) return;
+  mem.inv[k]--; g.plots[i] = {p: ITEMS[k].seed, st: 0, wet: 0}; save(); noteJ('planted'); closePanel(); render(false, true);
+  say('the garden', '(you plant the ' + ITEMS[k].name + '. they need water.)', '(click the plot to water it)', plotAt(i));
+}
+function waterFx(i) {
+  const x = GARDEN.plots[i], y = GARDEN.ground - 54, fx = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  fx.setAttribute('class', 'waterfx'); fx.setAttribute('pointer-events', 'none');
+  fx.innerHTML = '<g class="pour">' + img('can_pour', x - 62, y - 8, .34) + '</g><g class="drip">' + img('drops', x - 8, y + 10, .36) + '</g>';
+  $('garden').appendChild(fx); sfx.water();
+  setTimeout(() => { fx.remove(); render(false, true); }, 1500);
+}
+function sellCrop(k) {
+  const it = ITEMS[k]; if (!mem.inv[k] || !it.sell) return;
+  mem.inv[k]--; mem.buttons += it.sell; save(); renderPurse(); sfx.coin();
+  openShop(); $('pmsg').textContent = 'Bean: ' + pick(['i\'ll take it. for resale. obviously.', 'pleasure doing business. YOUR business. this time.', 'homegrown? i can charge extra for that.']) + ' (+' + it.sell + ' button' + (it.sell === 1 ? '' : 's') + ')';
+}
 
 /* ---------- cats giving you things ---------- */
 let forceGift = false;   // testing
@@ -2626,9 +2867,19 @@ document.querySelectorAll('.tags a[data-place]').forEach(a => a.addEventListener
 $('bagTag').addEventListener('click', e => { e.preventDefault(); openBag('stuff'); });
 $('purse').addEventListener('click', () => openBag('stuff'));
 $('bagBtn').addEventListener('click', () => openBag('stuff'));
+$('garden').addEventListener('click', e => { const p = e.target.closest('[data-plot]'); if (p) return plotClick(+p.dataset.plot);
+  if (e.target.closest('#gcan')) say('the garden', GARDEN.canText, '', [GARDEN.can.x + 20, GARDEN.can.bottom - 50]); });
+keyAct($('garden'), e => { const p = e.target.closest('[data-plot]'); if (p) { plotClick(+p.dataset.plot); return; } });
+$('growBtn').addEventListener('click', () => { const g = gardenState(); g.plots.forEach(pl => { if (pl && pl.st < 3) { pl.st++; pl.wet = 0; } }); save(); render(false, true); say('testing', 'every plant grew one step.', '', [500, 300]); });
 $('soundBtn').addEventListener('click', () => { mem.sound = !soundOn(); save(); renderSoundBtn(); if (soundOn()) { ac(); setTimeout(() => { render(false, true); sfx.noted(); }, 60); } else stopAllSound(); });
 document.addEventListener('pointerdown', () => { if (soundOn() && (!SFX.ctx || SFX.ctx.state !== 'running')) { const c = ac(); if (c) c.resume().then(() => render(false, true)).catch(() => {}); } }, true);
 renderSoundBtn();
+// phones: the place signs sit in a row under the picture instead of covering its corners
+function placeExits() { const ex = $('exits'), st = ex && document.querySelector('.stage'); if (!st) return;
+  const hud = document.querySelector('.hud');
+  if (innerWidth <= 640) { if (ex.parentElement === st) st.after(ex); if (hud && hud.parentElement === st) st.after(hud); }
+  else { if (ex.parentElement !== st) st.appendChild(ex); if (hud && hud.parentElement !== st) st.appendChild(hud); } }
+placeExits(); addEventListener('resize', placeExits);
 $('pclose').addEventListener('click', () => { if (!mem.introDone && $('ptitle').textContent === 'welcome to mewcorner') { mem.introDone = true; save(); } closePanel(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('panel').hidden) closePanel(); });
 $('pgrid').addEventListener('click', e => {
@@ -2637,6 +2888,9 @@ $('pgrid').addEventListener('click', e => {
   const ib = e.target.closest('[data-intro]'); if (ib) { if (ib.dataset.intro === 'done') { mem.introDone = true; save(); closePanel(); } else showIntro(+ib.dataset.intro); return; }
   const tb = e.target.closest('[data-tab]'); if (tb) { bagTab = tb.dataset.tab; return openBag(bagTab); }
   const lt = e.target.closest('[data-letter]'); if (lt) return showLetters(lt.dataset.letter);
+  const pl = e.target.closest('[data-plant]'); if (pl) { const [i, k] = pl.dataset.plant.split(':'); return plantSeed(+i, k); }
+  const sl = e.target.closest('[data-sell]'); if (sl) return sellCrop(sl.dataset.sell);
+  if (e.target.closest('[data-pclose]')) return closePanel();
   const ct = e.target.closest('[data-cat]'); if (ct) return showCats(ct.dataset.cat);
   if (e.target.closest('[data-write]')) return showWriter();
   const wt = e.target.closest('[data-writeto]'); if (wt) return showWriter(wt.dataset.writeto);
